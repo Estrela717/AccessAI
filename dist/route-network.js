@@ -183,8 +183,10 @@
       message: '已根据确认起点动态规划。距离、宽度、设施和状态均为虚构演示数据，不能用于真实出行。' };
   }
 
-  window.ACCESS_NETWORK = { demo: true, coordinateSystem: 'illustration',
+  const network = { demo: true, coordinateSystem: 'illustration',
     notice: '仅覆盖虚构云桥街区；坐标为示意图像素，不是真实经纬度。请勿将设备位置映射到此路网。',
     viewBox: { width: 800, height: 520 }, snapTolerance: snapTolerance,
     nodes: nodes, edges: edges, destinations: destinations, scenarios: scenarios, plan: plan };
+  if (typeof module !== 'undefined' && module.exports) module.exports = network;
+  else window.ACCESS_NETWORK = network;
 })();

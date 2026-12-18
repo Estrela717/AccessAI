@@ -95,6 +95,20 @@ dialog::backdrop{background:#10223f66;backdrop-filter:blur(4px)}
 .modal-toast{position:absolute;bottom:12px;max-width:90%}
 .notice,.error,.suggestion,.recognition{background:var(--tint);border-radius:12px;padding:13px 16px;overflow-wrap:anywhere}
 .error{color:#a01e0c;background:#fff0eb}
+.error .try-local{margin-top:10px}
+.assistant-mode{flex-wrap:wrap}
+.review-examples{overflow-y:auto;overscroll-behavior:contain}
+.review-examples .text-btn{justify-self:start}
+.review-examples h4{margin:0;font-size:1.08rem}
+.example-result{padding:18px;display:grid;gap:12px;background:var(--soft);border-radius:16px}
+.example-result .minor b{color:var(--blue-deep)}
+.sample-input{background:white;border-left:4px solid var(--blue);padding:12px 15px;color:var(--ink);border-radius:2px 10px 10px 2px}
+.sample-notice{display:grid;gap:8px}
+.record-steps{display:grid;gap:9px;list-style:none;padding:11px 0;border-block:1px solid var(--line);font-size:.93rem}
+.record-steps li{display:flex;gap:7px;align-items:flex-start}
+.record-steps li svg{color:var(--teal);margin-top:4px;flex-shrink:0}
+.record-steps small,.record-steps code{overflow-wrap:anywhere;color:var(--secondary);display:block}
+.review-examples .pills button{padding:7px 11px}
 .file-upload{cursor:pointer;position:relative}
 .file-upload input{opacity:0;position:absolute;inset:0;max-width:100%;cursor:pointer}
 .file-upload:focus-within{outline:3px solid var(--blue)}

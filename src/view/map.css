@@ -13,7 +13,12 @@
 .map-label.red{--color:#d36b80;color:#ac4353}
 .place{background:white;font-size:1rem;line-height:1.3;font-weight:700;border-radius:11px;padding:8px 12px 8px 9px;box-shadow:0 2px 4px #14284417,0 6px 17px #1428441f;z-index:4}
 .place.start span,.place.finish span,.place.transfer span{display:grid;place-items:center;border-radius:7px;width:24px;height:24px;font-size:.86rem;background:#2458dc;color:white}
-.place.finish span{background:#da492c}
+.place.finish span{background:#c23b21}
+:root[data-contrast=high] .map-label{color:#1d3147;background:#fff;padding:2px 5px;border-radius:7px}
+:root[data-contrast=high] .map-label svg{background:#274969}
+:root[data-contrast=high] .place{outline:2px solid #102643}
+:root[data-contrast=high] .place:focus-visible{outline:4px solid #1847dc}
+:root[data-contrast=high] .place.stop{background:#fff;text-shadow:none}
 .place.transfer span{background:#293e5f}
 .place.finish svg{color:#b54f0e}
 .place.stop{z-index:2;background:none;padding:5px;font-size:.875rem;box-shadow:none;text-shadow:0 0 3px white,2px 0 white,-2px 0 white,0 -2px white,0 2px white}

@@ -17,3 +17,10 @@ for(const name of [...files,'../src/offline.js']){
 }
 const worker=fs.readFileSync('src/offline.js','utf8').replace('__REV__',hash.digest('hex').slice(0,14)).replace('__FILES__',JSON.stringify(files));
 fs.writeFileSync('dist/sw.js',worker);
+const notices = ['react','react-dom','scheduler','lucide-react'].map(name=>{
+  const folder=path.join('node_modules',name);
+  const {version}=JSON.parse(fs.readFileSync(path.join(folder,'package.json'),'utf8'));
+  return name+' '+version+'\n\n'+fs.readFileSync(path.join(folder,'LICENSE'),'utf8').trim();
+});
+notices.unshift('AccessAI · 第三方组件与资料\n\n'+fs.readFileSync('data/mtr/README.md','utf8').trim());
+fs.writeFileSync('dist/THIRD-PARTY-NOTICES.txt',notices.join('\n\n------------------------------------------------\n\n').replace(/\r\n/g,'\n')+'\n');

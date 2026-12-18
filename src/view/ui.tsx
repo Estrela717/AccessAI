@@ -56,8 +56,9 @@ export function Sources({id}:{id?:string}){
     <p>{credit}。资料获取于 {checked}，均为静态快照。设备运行、进出站与换乘条件请向运营方核实。</p>
   </footer>;
 }
-export function Citations({items}:{items:Proof[]}){
+export function Citations({items,retrieval}:{items:Proof[];retrieval?:string}){
   return items.length?<details className="citation"><summary>查阅 {items.length} 条依据</summary>
+    {retrieval&&<p className="minor">检索条件 · {retrieval}</p>}
     <ul>{items.map(i=><li key={i.id}><External href={i.url}>{i.label}</External><p>{i.text}</p>
       <small>{i.id} · {i.checked}{i.warning?' · 注意工程公告':''}</small></li>)}</ul>
   </details>:null;

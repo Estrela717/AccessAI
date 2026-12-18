@@ -3,6 +3,7 @@ import {Bot, Camera, Check, ChevronRight, Cloud, Cpu, ImagePlus, LoaderCircle, M
   PencilLine, ScanText, Send, Sparkles, Square, X} from 'lucide-react';
 import {answer, byId, edge, nameOf, validateState, walkName, type Answer,type Assistance,type State,type WalkInput} from '../core';
 import {block} from './Walk';
+import {Examples} from './Examples';
 import {Citations, TextTools, type Announce} from './ui';
 import {exampleSign,picture,stream,type Capabilities} from './cloud';
 
@@ -33,6 +34,9 @@ export type ChatProps={
 };
 export function Assistant({state,cap,notify,onUse,onCamera,onStation,onCity,start,history,remember}:ChatProps){
   const [live,setLive]=useState(cap.configured);
+  const [examples,setExamples]=useState(false);
+  const composer=useRef<HTMLTextAreaElement>(null);
+  const reviewButton=useRef<HTMLButtonElement>(null);
   const [text,setText]=useState(start);
   const [pending,setPending]=useState('');
   const [stage,setStage]=useState('');
@@ -49,15 +53,15 @@ export function Assistant({state,cap,notify,onUse,onCamera,onStation,onCity,star
     if(!cap.configured){controller.current?.abort();setLive(false)}
   },[cap.configured]);
   useEffect(()=>{if(log.current)log.current.scrollTop=log.current.scrollHeight},[history.length,pending,error]);
-  async function send(e?:FormEvent){
+  async function send(e?:FormEvent,useCloud=live){
     e?.preventDefault();
     if(!text.trim()||controller.current)return;
     const c=new AbortController();controller.current=c;
     const message=text.trim();
     const body={...context,message,focus};
-    setText('');setError('');setStage(live?'正在连接模型':'本地核验中');setPending(message);
+    setText('');setError('');setStage(useCloud?'正在连接模型':'本地核验中');setPending(message);
     try {
-      const result:Result= live ? await stream<Result>('journey',body,c.signal,setStage) : answer(body);
+      const result:Result= useCloud ? await stream<Result>('journey',body,c.signal,setStage) : answer(body);
       if(result.next&&!validateState(result.next))throw new Error('返回的行程资料不完整。');
       if(!c.signal.aborted)remember([...history.slice(-7),{q:message,a:result,context:result.next??context}]);
     } catch(err) {
@@ -65,11 +69,17 @@ export function Assistant({state,cap,notify,onUse,onCamera,onStation,onCity,star
       else setText(message);
     } finally{controller.current=null;setPending('')}
   }
+  if(examples)return <Examples back={message=>{
+    setExamples(false);
+    if(message)setText(message);
+    requestAnimationFrame(()=>{(message?composer:reviewButton).current?.focus()});
+  }}/>;
   return <div className="assistant-panel">
     <div className="assistant-mode row spread">
       <div className="pills row"><button disabled={!cap.configured||!!pending} aria-pressed={live} onClick={()=>setLive(true)}><Cloud size={17}/>云端 AI</button>
         <button disabled={!!pending} aria-pressed={!live} onClick={()=>setLive(false)}><Cpu size={17}/>本地查询</button></div>
-      <button type="button" className="text-btn" disabled={!history.length||!!pending} onClick={()=>{remember([]);setError('')}}>清空对话</button>
+      {history.length?<button type="button" className="text-btn" disabled={!!pending} onClick={()=>{remember([]);setError('')}}>清空对话</button>:
+        <button ref={reviewButton} type="button" className="text-btn review-button" disabled={!!pending} onClick={()=>setExamples(true)}>AI 实测</button>}
     </div>
     <div ref={log} className="chat-log" role="log" aria-label="助手对话">
       {!history.length&&!pending&&<div className="empty-chat"><Bot size={35}/><h3>这段路，有什么需要核实？</h3>
@@ -83,9 +93,9 @@ export function Assistant({state,cap,notify,onUse,onCamera,onStation,onCity,star
           {a.card&&<div className="show-card">{a.card}</div>}
           {a.suggestion&&!a.card&&<p className="suggestion">可以这样问站员<br/>{a.suggestion}</p>}
           <p className="minor">{a.notice}</p>
-          <Citations items={a.sources}/>
+          <Citations items={a.sources} retrieval={a.retrieval}/>
           {a.trace&&<details className="citation"><summary>查看处理过程</summary>
-            {a.trace.map((s,j)=><p key={j}>{s.label} <small>{s.tool} · {s.status}</small></p>)}</details>}
+            {a.trace.map((s,j)=><p key={j}>{s.label} <small>{s.tool} · {s.status==='adjusted'?'已调整':s.status==='fallback'?'使用原排序':'完成'}</small></p>)}</details>}
           <TextTools text={a.card||[a.title,a.detail,a.notice].join('。')} notify={notify}/>
           {a.next&&<button className="primary" onClick={()=>onUse(a.next!)}><Check/>应用到{a.next.view==='rail'?'行程':'演练'}</button>}
           {a.kunming&&<button className="primary" onClick={()=>onCity(a.kunming!)}>准备昆明乘车沟通卡</button>}
@@ -93,12 +103,16 @@ export function Assistant({state,cap,notify,onUse,onCamera,onStation,onCity,star
         </div>
       </article>)}
       {pending&&<><div className="user-text">{pending}</div><p className="row" role="status"><LoaderCircle className="spin"/>{stage}</p></>}
-      {error&&<p className="error" role="alert">{error}</p>}
+      {error&&<div className="error"><p role="alert">{error}</p>
+        {text.trim()&&!pending&&<button className="soft try-local" type="button" onClick={()=>{
+          setLive(false);void send(undefined,false);
+        }}><Cpu size={17}/>改用本地查询</button>}
+      </div>}
     </div>
     <form className="composer" onSubmit={send}>
       <div className="context-line">参考{context.view==='rail'?'行程 · '+nameOf(context.rail.from)+' 至 '+nameOf(context.rail.to)+(focus?' · 追问'+nameOf(focus)+'站':''):
         '演练 · '+walkName(context.walk.destination)+' · '+context.walk.width+' 厘米'}</div>
-      <textarea data-autofocus aria-label="输入出行问题" value={text} disabled={!!pending} rows={2} maxLength={500} placeholder="说说你想去哪里，或遇到的困难"
+      <textarea ref={composer} data-autofocus aria-label="输入出行问题" value={text} disabled={!!pending} rows={2} maxLength={500} placeholder="说说你想去哪里，或遇到的困难"
         onChange={e=>setText(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();void send()}}}/>
       <div className="row spread"><div className="row">
         <button disabled={!!pending} type="button" className="text-btn" onClick={onCamera}><Camera/>读告示</button>

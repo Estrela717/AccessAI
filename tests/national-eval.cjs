@@ -26,6 +26,7 @@ if(!items.length || (bound && items.length!==bound.length))throw Error('Check --
 const result={started:new Date().toISOString(),kind:online?'live':'local',node:process.version,
   evidenceHashes:Object.fromEntries(['tests/guide-cases.cjs','src/core/guide.ts','src/core/transit.ts','src/core/walk.ts','src/core/kunming.ts','data/transit.json','lib/journey.cjs','lib/vision.cjs'].map(f=>[f,hash(f)])),text:[],images:[]};
 result.suite=study?'transfer and informal phrasing':'regression';
+result.evidenceHashes['src/core/retrieval.ts']=hash('src/core/retrieval.ts');
 if(study)result.evidenceHashes['tests/study-cases.cjs']=hash('tests/study-cases.cjs');
 const file=path.join(output,(study?'study-':'')+result.kind+'-'+Date.now()+'.json');
 fs.mkdirSync(output,{recursive:true});
@@ -55,7 +56,7 @@ function stats(records){
       const {pass,checks}=evaluate(entry,answer);
       Object.assign(record,{pass,checks,task:answer.task,title:answer.title,detail:answer.detail,
         sourceIds:answer.sources.map(s=>s.id),trace,ranked:!!answer.ranked,
-        ...(answer.suggestion?{suggestion:answer.suggestion}:{}),
+        ...(answer.suggestion?{suggestion:answer.suggestion}:{}),...(answer.retrieval?{retrieval:answer.retrieval}:{}),
         ...(online?{firstTool:trace[1]?.tool,directToolMatch:trace[1]?.tool===task}:{}),...(answer.card?{card:answer.card}:{})});
     }catch(error){record.error=error.code||'UNEXPECTED'}
     record.ms=Math.round(performance.now()-before);

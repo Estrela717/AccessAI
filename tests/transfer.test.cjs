@@ -118,7 +118,7 @@ test('unknown suffixes, partial places and unrelated questions cannot reference 
 test('a toilet at the origin is not evidence for the destination',()=>{
   const a=c.answer({...base,message:'从尖沙咀到油塘，终点闸外有洗手间吗？'});
   assert.match(a.detail,/油塘站，公开清单未检索到闸外/);
-  assert.deepEqual(a.sources.map(s=>s.id).sort(),['MTR-LINES','YAT-WORK']);
+  assert.deepEqual(a.sources.map(s=>s.id).sort(),['MTR-LINES','YAT-INDEX','YAT-WORK']);
   const b=c.answer({...base,message:'从油塘到尖沙咀，终点闸外有洗手间吗？'});
   assert.match(b.detail,/尖沙咀站，清单列有无障碍洗手间（闸外）/);
   assert.ok(b.sources.some(x=>x.id==='YAT-WORK'));

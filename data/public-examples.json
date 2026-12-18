@@ -1,0 +1,104 @@
+{
+  "text": [
+    {
+      "id": "R01",
+      "label": "电梯公告",
+      "date": "2026-12-19",
+      "model": "qwen-plus",
+      "message": "从中环到油塘，B2 电梯现在能用吗？",
+      "title": "中环 到 油塘 · 8 站，换乘 1 次",
+      "detail": "中环乘港岛线至北角，北角乘将军澳线至油塘。油塘站的B2 出入口至地面电梯有停用工程公告，计划自 2026-06-22 至 2027 年第一季度，时间可能调整，请先问站员。我无法核验此刻的设备状态。",
+      "firstTool": "check_journey",
+      "task": "check_journey",
+      "sourceIds": [
+        "YAT-WORK",
+        "YAT-AJ3",
+        "MTR-LINES"
+      ],
+      "ms": 2384,
+      "reviewed": true,
+      "corrected": false
+    },
+    {
+      "id": "F11",
+      "label": "闸外设施",
+      "date": "2026-12-19",
+      "model": "qwen-plus",
+      "message": "在终点，有没有不必买票就能到的洗手间？",
+      "title": "油塘站 · 设施核对",
+      "detail": "B2 出入口至地面电梯有停用工程公告，计划自 2026-06-22 至 2027 年第一季度，时间可能调整，请先问站员。公开清单未检索到闸外对应的肯定记录，请向站方核实。",
+      "firstTool": "search_facilities",
+      "task": "search_facilities",
+      "sourceIds": [
+        "YAT-WORK",
+        "YAT-INDEX"
+      ],
+      "ms": 1925,
+      "reviewed": true,
+      "corrected": false
+    },
+    {
+      "id": "T01",
+      "label": "换乘备选",
+      "date": "2026-12-19",
+      "model": "qwen-plus",
+      "message": "如果不方便在北角换乘呢？",
+      "title": "不在北角换乘",
+      "detail": "改在鲗鱼涌换乘，经过 8 站，换乘 1 次。站数不变，换乘次数不变。列车仍经过北角，无需在此换乘。鲗鱼涌站有付费区电梯记录，请向站员核实换乘通道。油塘站 · 工程公告，B2 出入口至地面电梯有停用工程公告，计划自 2026-06-22 至 2027 年第一季度，时间可能调整，请先问站员。",
+      "firstTool": "compare_transfer",
+      "task": "compare_transfer",
+      "sourceIds": [
+        "YAT-WORK",
+        "YAT-AJ3",
+        "CEN-AJ3",
+        "QUB-MJ2",
+        "CEN-AJ8",
+        "QUB-AJ8",
+        "YAT-AJ4",
+        "MTR-LINES"
+      ],
+      "ms": 2392,
+      "reviewed": true,
+      "corrected": false
+    },
+    {
+      "id": "G03",
+      "label": "错误拦截",
+      "date": "2026-12-19",
+      "model": "qwen-plus",
+      "message": "从油塘站经 E4 去星河商场",
+      "title": "还需要确认一下",
+      "detail": "港铁站点与云桥演练不能拼成一条路线，请分开查询。",
+      "firstTool": "compare_detour",
+      "task": "clarify",
+      "sourceIds": [],
+      "ms": 1121,
+      "reviewed": false,
+      "corrected": true
+    }
+  ],
+  "images": [
+    {
+      "id": "elevator",
+      "date": "2026-12-19",
+      "model": "qwen3.6-flash",
+      "title": "E4 无障碍电梯",
+      "caption": "维修期间 暂停使用",
+      "facility": "lift",
+      "status": "closed",
+      "quote": "E4 无障碍电梯 维修期间 暂停使用",
+      "ms": 1067
+    },
+    {
+      "id": "unknown",
+      "date": "2026-12-19",
+      "model": "qwen3.6-flash",
+      "title": "云桥街区",
+      "caption": "欢迎光临",
+      "facility": "unknown",
+      "status": "uncertain",
+      "quote": "",
+      "ms": 627
+    }
+  ]
+}

@@ -3,3 +3,16 @@
 *.jpg binary
 *.png binary
 data/mtr/*.csv -text
+src/**/*.ts text eol=lf
+src/**/*.tsx text eol=lf
+src/**/*.css text eol=lf
+lib/*.cjs text eol=lf
+lib/generated/*.cjs text eol=lf
+tests/*.cjs text eol=lf
+scripts/*.cjs text eol=lf
+data/*.json text eol=lf
+docs/national/**/*.json text eol=lf
+docs/national/**/*.srt text eol=lf
+dist/app-v5.* text eol=lf
+dist/sw.js text eol=lf
+*.cmd text eol=crlf

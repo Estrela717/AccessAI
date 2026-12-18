@@ -1,7 +1,9 @@
 export type Capabilities={configured:boolean;model:string|null;vision:string|null};
 export const local:Capabilities={configured:false,model:null,vision:null};
 export async function capabilities():Promise<Capabilities>{
-  if(location.protocol==='file:')return local;
+  // The supplied API listens exclusively on the loopback interface. A
+  // static mirror must not probe untrusted hosts for model capabilities.
+  if(location.protocol==='file:'||!['localhost','127.0.0.1','[::1]'].includes(location.hostname))return local;
   try {
     const res=await fetch('api/capabilities',{cache:'no-store',signal:AbortSignal.timeout(3000)});
     if(!res.ok||!res.headers.get('Content-Type')?.includes('application/json'))return local;

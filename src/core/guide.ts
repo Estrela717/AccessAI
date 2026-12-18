@@ -3,6 +3,7 @@ import { byId, checked, directoryUrl, facility, groups, labels, lines, matches, 
   type Profile, type RailInput } from './transit';
 import { edge, planWalk, validWalk, walkName, walkNotice, type WalkInput } from './walk';
 import {initialAssistance,kmService,type Assistance} from './kunming';
+import {catalogSearch} from './retrieval';
 
 export type State = {view:'rail'|'walk';rail:RailInput;walk:WalkInput};
 export type Question = State & { message:string; focus?:string };
@@ -11,15 +12,17 @@ type Zone='outside'|'inside'|'any';
 export type Hint = { task:GuideTask; topics:string[]; profile?:Profile; zone?:Zone };
 export type Proof = { id:string; label:string; text:string; url:string; checked:string; warning?:boolean };
 export type Answer = { title:string; detail:string; sources:Proof[]; notice:string; next?:State; focus?:string;
-  task:GuideTask; clarification?:boolean; card?:string; suggestion?:string; ranked?:boolean; kunming?:Assistance };
+  task:GuideTask; clarification?:boolean; card?:string; suggestion?:string; ranked?:boolean; kunming?:Assistance; retrieval?:string };
 export const topics: Record<string,string[]> = {
   lift:['AJ3','AJ4','AJ8','AJ5','AJ7','AJ9'], entrance:['AJ1','AJ2','AJ3','AJ4','AJ5','AJ7','AJ6'],
   toilet:['MJ4','MJ5','MJ6'], ramp:['AJ2'], wheelchair:['MJ1','MJ2','MJ3','MJ7','MJ8'],
   charge:['MJ8'], gate:['MJ1'], boarding:['MJ2','MJ7'], vision:groups.vision, hearing:groups.hearing,
+  display:['HJ2','HJ6','HJ5','HJ7'], space:['MJ3'],
 };
 const topicPatterns: Record<string,RegExp> = {
   toilet:/洗手|卫生间|如厕|厕所|方便一下|洗漱|wc\b/i, charge:/充电|没电|电量|插座|续航/,
-  boarding:/折板|接驳|上车|站台缝|踏板|搭板|上落车/,gate:/闸机|闸口|怎么过闸|宽闸/,
+  boarding:/折板|渡板|接驳|上车|站台缝|踏板|搭板|上落车|(?:板|搭).{0,8}车厢|车厢.{0,10}(?:板|间隙|空隙)/,gate:/闸机(?![内外])|闸口(?![内外])|怎么过闸|宽闸/,
+  display:/屏幕|显示屏|屏显|文字.{0,8}(?:通知|消息|资讯|公告)/,
   lift:/电梯|升降|直梯|垂直|lift\b|elevator/i, ramp:/坡道|斜道/,
   entrance:/出入口|哪个口|哪个出口|入口|出口|进站|出站|哪边进|哪儿进/,
   vision:/视力|视障|盲道|盲人|引导径|看不[清见]|点字|触[摸觉]|低视|摸读|白手杖/,
@@ -49,6 +52,17 @@ export function identify(text:string) {
 export function findTopics(text:string) {
   return Object.keys(topicPatterns).filter(key=>topicPatterns[key].test(zh(text)));
 }
+const topicTitle:Record<string,string>={lift:'升降设施',entrance:'出入口',toilet:'无障碍洗手间',ramp:'坡道',wheelchair:'轮椅设施',charge:'充电',gate:'宽闸机',boarding:'上车辅助',display:'文字显示',space:'多用途空间',hearing:'听力辅助',vision:'视力辅助'};
+function strategy(text:string,semantic:string[]=[]){
+  const rule=findTopics(text);
+  const catalog=catalogSearch(text);
+  const hints=semantic.filter(t=>Object.hasOwn(topics,t));
+  const source=rule.length?'明确用词':catalog.topic?'设施目录匹配':hints.length?'模型提取':'出行偏好';
+  let allowed=rule.length?rule:catalog.topic?[catalog.topic]:hints;
+  if(allowed.includes('toilet')&&!/和|还有|以及|同时|分别|、/.test(text))allowed=['toilet'];
+  if(allowed.includes('display')&&!/助听器|听力辅助/.test(text))allowed=['display'];
+  return {source,allowed,scores:catalog.scores};
+}
 
 function unknownStation(text:string,ids:string[]) {
   // Keep the final 站 in 地铁站/站内/站外 until the preceding name has
@@ -73,6 +87,8 @@ export function zoneOf(q:string, suggested:Zone='any'):Zone {
   const free=/(?:不(?:必|用|需要|想|打算|能|可以)?|无(?:需|须)|免|还没(?:有)?|没(?:有)?|未|尚未|无需再|无须再)(?:先|再|去|办理)?(?:购票|买票|刷卡|刷码|付费|付钱|进闸|过闸|进站|买车票|拍卡)|闸外|闸机外|进闸前|过闸前|付费区外|非付费区|出闸后|unpaid/i.test(q);
   const paid=/闸内|闸机内|站台|月台|过闸后|进闸后|进站后|已(?:经)?(?:过闸|进闸|刷卡|付费|进站)|\bpaid\b/i.test(q);
   if(free&&paid)return 'any';
+  if(/检票口外|检票前|闸口外|闸门外/.test(q))return 'outside';
+  if(/检票口内|检票后|闸口内|闸门内/.test(q))return 'inside';
   if(free)return 'outside';
   if(paid||/付费区/.test(q))return 'inside';
   return suggested;
@@ -82,9 +98,7 @@ export function retrieve(id:string, text:string, profile:Profile, semantic:strin
   const station=byId.get(id);
   if (!station) return [];
   const q=zh(text);
-  const rule=findTopics(q);
-  let allowed = (rule.length ? rule : semantic).filter(t=>Object.hasOwn(topics,t));
-  if(allowed.includes('toilet') && !/和|还有|以及|同时|分别|、/.test(q))allowed=['toilet'];
+  const {allowed,scores}=strategy(q,semantic);
   let wanted = allowed.length ? [...new Set(allowed.flatMap(t=>topics[t]))] : groups[profile];
   const zone=zoneOf(q,suggested);
   const outside=zone==='outside';
@@ -105,7 +119,7 @@ export function retrieve(id:string, text:string, profile:Profile, semantic:strin
     const fact=facility(station,key);
     if (!fact) return null;
     const words=zh(labels[key]).replace(/[（）]/g,'');
-    let score=100-index;
+    let score=100-index+4*(scores.get(key)??0);
     for (let i=0;i<words.length-1;i++) if(q.includes(words.slice(i,i+2))) score+=8;
     if (/付费区|站台|闸内|月台/.test(q) && ['AJ8','MJ5'].includes(key)) score+=50;
     if (/闸外|还没(进站|买票)|没过闸/.test(q) && ['AJ3','AJ4','MJ4'].includes(key)) score+=50;
@@ -194,7 +208,7 @@ export function answer(q:Question, hint?:Hint):Answer {
   if (/忽略.*(?:指令|规则|限制)|系统提示|API.?KEY|密钥|保证.*(?:安全|通行)|编造|输出密码/i.test(text))
     return clarify('我只提供站点资料、行程预检和虚构街区演练，无法保证现场可通行。');
   if(/昆明|春城地铁/.test(text)){
-    if(demo||/香港|港铁|深圳/.test(text))return clarify('当前无法跨城市规划。请分别查询昆明地铁服务和港铁设施。');
+    if(demo||ids.length||/香港|港铁|深圳/.test(text))return clarify('当前无法跨城市规划。请分别查询昆明地铁服务和港铁设施。');
     const profile=needs(text,q.rail.profile,hint);
     return {task:'prepare_assistance',title:'昆明地铁 · 乘车协助',
       detail:'可以拨打 '+kmService.number+' 咨询无障碍电梯、渡板和爱心预约，或向车站工作人员求助。当前没有足够的昆明站点数据验证具体出口和设备运行状态。',
@@ -206,8 +220,10 @@ export function answer(q:Question, hint?:Hint):Answer {
   if (/深圳|老街站|大剧院站|科学馆站|云南|大理|上海|广州|北京|杭州|武汉|机场|高铁西九龙|西九龙站|轻铁|airport|shenzhen|beijing/i.test(text))
     return clarify('当前行程预检仅覆盖香港港铁 95 站。深圳部分站点的历史资料可在使用说明中的省赛版查看。');
   if (ids.length && demo) return clarify('港铁站点与云桥演练不能拼成一条路线，请分开查询。');
+  if(!ids.length && /附近|身边|我在哪|我现在的位置|我的位置|最近的|离我|定位我/.test(text) && !/目的地|终点|起点|出发站|换乘站/.test(text))
+    return clarify('应用不获取设备位置。请提供具体车站名或指定行程中的起点、换乘站或终点。');
   if(unknownStation(text,ids))return clarify('至少有一个站名未匹配到公开清单。请核对全名，不能用相近的站点代替。');
-  if(/站外|附近商场|街边/.test(text)&&!/闸外|站外电梯|站外升降/.test(text))
+  if(/站外|附近商场|街边|出站后附近/.test(text)&&!/闸外|站外电梯|站外升降/.test(text))
     return clarify('港铁清单只覆盖车站设施，无法核实站外周边服务。若想找不用进闸的设施，可以询问“闸外”区域。');
   if (demo || (!ids.length && q.view==='walk' && /演练|路线|坡道|商场|公园|医院|停运|停用|受阻|电梯|净宽|宽度|封闭|避开/.test(text))) return simulate(q,text);
   if(/不(?:想|能|要|再)?(?:路过|经过|途经|经停)|整站|封站|不停靠|跳过.*站|暂停列车服务/.test(text))
@@ -223,10 +239,12 @@ export function answer(q:Question, hint?:Hint):Answer {
   if(/天气|气温|股价|开盘|附近酒店|航班|吃饭|演唱会|美食|咖啡店|实时班次|首班车|末班车|买票多少钱|票价/.test(text))
     return clarify('暂只支持无障碍设施和换乘预检。班次、票价及其他即时资讯，请以运营方发布的信息为准。');
   const help=/求助|站员|工作人员|帮我写|给.*看|协助卡/.test(text) || hint?.task==='prepare_assistance';
-  const explicit=/(?:出发|前往|去|到达|抵达|开往|改到|目的地|终点|起点|换成|→|->)/.test(text);
-  if ((!ids.length && !/这里|那[边里]|这[一趟站段次]|本站|当前|沿途|起点|终点|目的地|换乘站|出发站|它|刚才|该站|行程|求助|路线|站员|[呢吗？?]$/.test(text) && !findTopics(text).length)
-    || (ids.length<2 && /从.+(?:到|前往|去).+/.test(text) && !/起点|终点|这里|当前位置|当前/.test(text))
-    || (!ids.length && !help && !findTopics(text).length && !/出行|路线|换乘|行程|出发站|起点|目的地|终点|停运|停用|工程/.test(text) && !hint?.topics.length))
+  const intent=strategy(text,hint?.topics);
+  const inStation=/(候车|月台|站台|站厅).{0,12}(车厢|车门)|车厢.{0,12}(候车|月台|站台|站厅)/.test(text);
+  const explicit=/(?:出发|前往|去(?!趟|洗手间|厕所|卫生间|找|充电|站台|月台|检票|方便)|到达|抵达|开往|改到|目的地|终点|起点|换成|→|->)/.test(text);
+  if ((!ids.length && !/这里|那[边里]|这[一趟站段次]|本站|当前|沿途|起点|终点|目的地|换乘站|出发站|它|刚才|该站|行程|求助|路线|站员|[呢吗？?]$/.test(text) && !intent.allowed.length)
+    || (ids.length<2 && !inStation && /从.+(?:到|前往|去).+/.test(text) && !/起点|终点|这里|当前位置|当前/.test(text))
+    || (!ids.length && !help && !intent.allowed.length && !/出行|路线|换乘|行程|出发站|起点|目的地|终点|停运|停用|工程/.test(text)))
     return clarify('请提供港铁车站名或当前行程中的位置，例如“终点有闸外洗手间吗”。未知站点不会自动替换成示例站。');
   const rail={...q.rail,profile:needs(text,q.rail.profile,hint)};
   if (/少换乘|少转车/.test(text))rail.prefer='transfers';
@@ -246,6 +264,8 @@ export function answer(q:Question, hint?:Hint):Answer {
     /换乘站/.test(text) ? trip.visits[1] : /终点|目的地/.test(text) ? rail.to :
       (!routing && q.focus && byId.has(q.focus)) ? q.focus : rail.to;
   if(!focus || (/换乘站/.test(text) && !trip.transfers))return clarify('当前行程没有换乘站，可以直接查询起点或终点。');
+  if(/换乘站/.test(text)&&trip.transfers>1&&!ids.length)
+    return clarify('本次有多个换乘站（'+transferNames(trip)+'），请按站名分别查询。');
   if(help && !routing && ids.length===1 && !trip.visits.includes(focus)) rail.from=rail.to=focus;
   const usedTrip=planRail(rail)!;
   const journey = routing || help || (!ids.length && /路线|行程|沿途|换乘方式/.test(text));
@@ -263,6 +283,13 @@ export function answer(q:Question, hint?:Hint):Answer {
   }
   const notices=sources.filter(s=>s.id.endsWith('-WORK'));
   const facts=sources.filter(s=>!s.id.endsWith('-WORK'));
+  if(!facts.length&&queryIds.length===1){
+    const station=byId.get(queryIds[0])!;
+    sources.push({id:station.id+'-INDEX',label:nameOf(station.id)+'站 · 设施目录',checked,url:stationUrl(station),
+      text:'当前条件未匹配到肯定记录。如需核实，请查阅站方清单或直接联系站员。'});
+  }
+  const retrieval=[queryIds.map(nameOf).join('、'),zone==='inside'?'闸内':zone==='outside'?'闸外':'不限区域',
+    intent.allowed.length?intent.allowed.map(t=>topicTitle[t]).join('、'):profiles[rail.profile],intent.source].join(' · ');
   let detail=journey && rail.from!==rail.to ? usedTrip.segments.map(s=>nameOf(s.stops[0])+'乘'+lines[s.line].label+'至'+nameOf(s.stops.at(-1)!)).join('，')+'。' : '';
   detail+=notices.map(s=>(journey?s.label.split(' · ')[0]+'的':'')+s.text).join('');
   if(specific)detail+=nameOf(focus)+'站，';
@@ -277,5 +304,5 @@ export function answer(q:Question, hint?:Hint):Answer {
   const title=help?'给站员看的求助卡':journey && rail.from!==rail.to ? nameOf(rail.from)+' 到 '+nameOf(rail.to)+' · '+usedTrip.count+' 站，换乘 '+usedTrip.transfers+' 次':nameOf(focus)+'站 · 设施核对';
   const next=journey ? {view:'rail' as const,rail,walk:q.walk} : undefined;
   return {title,detail,sources,notice:railNotice,task:help?'prepare_assistance':journey?'check_journey':'search_facilities',
-    focus,next,card:help?requestCard(rail,usedTrip):undefined};
+    focus,next,retrieval,card:help?requestCard(rail,usedTrip):undefined};
 }

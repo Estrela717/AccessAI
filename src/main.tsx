@@ -170,13 +170,16 @@ function App(){
       }
       case 'help':return dialog('使用说明与数据来源',<div className="modal-pad reading">
         <h3><MapPinned/>行程预检</h3><p>先选起点、终点与出行需求。轻触站名查看设施和工程公告，在出行卡核对清单或向站员求助。示意图可以拖动和缩放。</p>
+        <p>若不方便在某站转车，选择“换乘备选”可以比较其他换乘站。列车仍可能经停原站，整站停运时请查阅运营公告。</p>
         <p>覆盖港铁 9 条线的 {stations.length} 站、36 类设施。示例为中环至油塘。位置为手绘示意，不含机场快线、轻铁、站外步行或实时状态。资料快照获取于 {checked}。</p>
         <h3><Footprints/>街区演练</h3><p>模拟电梯停用、坡道封闭或施工。净宽只作演练输入，不能代替现实安全评估。所有节点、道路和距离均属虚构。</p>
         <h3><TrainFront/>昆明与断网场景</h3><p>点击行程预检旁的城市选择，可打开昆明乘车协助。支持离线缓存的浏览器在首次联网载入后可保存主界面、站点快照与规划代码。离线时无法查阅外部链接、拨通网络电话或使用云模型。请提前核实实际服务。</p>
         <h3><Sparkles/>出行助手</h3><p>{cap.configured?'本机已配置 '+cap.model+'。使用云端 AI 时会将问题和行程条件发送给模型服务。':'当前为本地查询。要启用真实 AI，请配置项目中的 .env 并启动本机服务。'} 对话仅保存在本页内存。可清空对话、取消请求或选择本地查询。语音输入由浏览器处理，可能使用在线服务。</p>
+        <p>新对话中点“AI 实测”，可离线查看历史问答、工具纠错和告示识别的固定测试记录。</p>
         <h3><Camera/>图片隐私</h3><p>先遮住人脸和个人资料。本机重新编码照片，只有确认后才会送交视觉模型。服务端不写入图片文件。请以现场标识及站方指示为准。</p>
         <Sources/>
-        <p><External href="https://data.gov.hk/en/terms-and-conditions">资料使用条款</External></p>
+        <div className="row wrap"><External href="https://data.gov.hk/en/terms-and-conditions">资料使用条款</External>
+          <a className="external" href="THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener noreferrer">第三方组件及许可</a></div>
         <div className="row wrap"><a className="external" href="legacy.html">省赛版 · 历史演示</a><a className="external" href="legacy.html?view=real">深圳等站点历史资料</a></div>
         <button className="soft" onClick={()=>apply(defaults,'已恢复示例行程')}>恢复示例行程</button>
       </div>);

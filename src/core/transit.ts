@@ -56,9 +56,9 @@ export const lookup = (text: string) => {
 export function matches(text: string) {
   const q = zh(text.normalize('NFKC')).toLowerCase();
   const hits = stations.flatMap(({ id, en }) => {
-    const code = new RegExp('(?:^|[^a-z])(' + id + ')(?![a-z])', 'ig');
+    const code = new RegExp('(?:^|[^a-z0-9])(' + id + ')(?![a-z0-9])', 'ig');
     const positions = [nameOf(id), en.toLowerCase()].flatMap(n => {
-      const at = q.indexOf(n);
+      const at = /[a-z]/.test(n)?q.search(new RegExp('\\b'+n+'\\b')):q.indexOf(n);
       return at >= 0 ? [{id, at, size:n.length}] : [];
     });
     const m = code.exec(q);

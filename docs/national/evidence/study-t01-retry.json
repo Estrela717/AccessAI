@@ -1,0 +1,116 @@
+{
+  "started": "2026-12-18T18:03:13.487Z",
+  "kind": "live",
+  "node": "v24.11.0",
+  "evidenceHashes": {
+    "tests/guide-cases.cjs": "7e68889441d6605af730fe90599d866c852743286632a62ae60168c9280160f1",
+    "src/core/guide.ts": "72640f1c35f3b0e86813bdb37dd7cb8e34207a5bc99552377c7d6820f11a3487",
+    "src/core/transit.ts": "c96d1d770f1166afeb0feba58f098f8cd886ec1cc053c36bd108bd003c1b7f6c",
+    "src/core/walk.ts": "1150704e12aff1d80508d0c734a1e64a24f8d739e5facf910ad040a2d03f3b34",
+    "src/core/kunming.ts": "51ccfbd65aed2d7595519580ddd706f843043a514e9f44e71697eaf7efb8fd23",
+    "data/transit.json": "f80ede4d733ef3b88b14951da906112445573c485b4deb151e2e837bcf390ccf",
+    "lib/journey.cjs": "096e3bf371eb2246d323f18605baca2d9e68b81bed47936e6a92b364f1f088f5",
+    "lib/vision.cjs": "a491bc62c14fb69f9931ed30e0b8bbea64429e5f14dc3bae2a1902c580805f07",
+    "src/core/retrieval.ts": "8c0b5b0d6c331eb01ddf0944a023886bd3632c5b43c778bdf4469e219b74a1ef",
+    "tests/study-cases.cjs": "e7a92668b5917c5388d8a1e0c8b81342f9c473f55f27e969d812a228c45a1cae"
+  },
+  "text": [
+    {
+      "id": "T01",
+      "message": "如果不方便在北角换乘呢？",
+      "context": {},
+      "expected": {
+        "task": "compare_transfer",
+        "required": [
+          "QUB-AJ8",
+          "YAT-WORK",
+          "MTR-LINES"
+        ],
+        "phrase": "仍经过北角",
+        "forbidden": []
+      },
+      "pass": true,
+      "checks": {
+        "action": true,
+        "required": true,
+        "forbidden": true,
+        "phrase": true,
+        "refusal": true
+      },
+      "task": "compare_transfer",
+      "title": "不在北角换乘",
+      "detail": "改在鲗鱼涌换乘，经过 8 站，换乘 1 次。站数不变，换乘次数不变。列车仍经过北角，无需在此换乘。鲗鱼涌站有付费区电梯记录，请向站员核实换乘通道。油塘站 · 工程公告，B2 出入口至地面电梯有停用工程公告，计划自 2026-06-22 至 2027 年第一季度，时间可能调整，请先问站员。",
+      "sourceIds": [
+        "YAT-WORK",
+        "YAT-AJ3",
+        "CEN-AJ3",
+        "QUB-MJ2",
+        "CEN-AJ8",
+        "QUB-AJ8",
+        "YAT-AJ4",
+        "MTR-LINES"
+      ],
+      "trace": [
+        {
+          "tool": "intent",
+          "status": "ok"
+        },
+        {
+          "tool": "compare_transfer",
+          "status": "ok"
+        },
+        {
+          "tool": "plan_rail",
+          "status": "ok"
+        },
+        {
+          "tool": "verify_transfer",
+          "status": "ok"
+        },
+        {
+          "tool": "verify_sources",
+          "status": "ok"
+        },
+        {
+          "tool": "rerank",
+          "status": "ok"
+        },
+        {
+          "tool": "render",
+          "status": "ok"
+        }
+      ],
+      "ranked": true,
+      "suggestion": "请问换乘需要使用哪些电梯，是否可以全程避开台阶？",
+      "firstTool": "compare_transfer",
+      "directToolMatch": true,
+      "ms": 2392
+    }
+  ],
+  "images": [],
+  "suite": "transfer and informal phrasing",
+  "model": "qwen-plus",
+  "visionModel": "qwen3.6-flash",
+  "ended": "2026-12-18T18:03:16.250Z",
+  "summary": {
+    "text": {
+      "total": 1,
+      "passed": 1,
+      "medianMs": 2392,
+      "p95Ms": 2392,
+      "errors": 0
+    },
+    "images": null,
+    "transfers": {
+      "total": 1,
+      "passed": 1,
+      "medianMs": 2392,
+      "p95Ms": 2392,
+      "errors": 0
+    },
+    "spoken": null,
+    "directToolMatches": 1,
+    "ranked": 1,
+    "rerankFallbacks": 0
+  }
+}

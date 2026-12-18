@@ -90,7 +90,8 @@ test('street plan compares detours without silently dropping any constraints', (
   assert.throws(()=>core.planWalk({...core.defaultWalk,width:0}));
 });
 
-test('every street plan obeys hard exclusions and has the shortest feasible length against Floyd–Warshall',()=>{
+test('every street plan obeys hard exclusions and has the shortest feasible length against Floyd–Warshall',context=>{
+  let streetCases=0;
   for(const width of [60,80,90,91,100,110,111,120,140,141,180,200]) {
     for(const closed of [[],['lift-E4'],['hospital-entry'],['lift-E4','east-ramp']]) {
       for(const avoidRamp of [false,true]){
@@ -106,6 +107,7 @@ test('every street plan obeys hard exclusions and has the shortest feasible leng
           d[i][j]=Math.min(d[i][j],d[i][k]+d[k][j]);
         for (const [x,origin] of ids.entries()) for (const [y,destination] of ids.entries()) {
           const route=core.planWalk({width,origin,destination,closed,avoidRamp});
+          streetCases++;
           assert.equal(route.distance??Infinity,d[x][y]);
           let position=origin;
           for(const e of route.steps){
@@ -118,4 +120,5 @@ test('every street plan obeys hard exclusions and has the shortest feasible leng
       }
     }
   }
+  context.diagnostic(JSON.stringify({streetCases}));
 });

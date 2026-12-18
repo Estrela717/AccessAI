@@ -1,0 +1,240 @@
+{
+  "node": "v24.11.0",
+  "unit": {
+    "tested": 140,
+    "passed": 140,
+    "ordinary": 18050,
+    "cases": 24150,
+    "none": 1812,
+    "alternatives": 22338,
+    "passThrough": 15708,
+    "streetCases": 21600
+  },
+  "data": {
+    "date": "2026-12-18",
+    "stations": 95,
+    "lines": 9,
+    "patterns": 11,
+    "kinds": 36,
+    "records": 1996
+  },
+  "runs": {
+    "initial-live": {
+      "fileHash": "60bf90ce444e1f92ec6c9d2d6d7857ddfe241a05a35e2c74efe7ef45039cd5b7",
+      "current": false,
+      "text": {
+        "total": 26,
+        "passed": 26,
+        "medianMs": 1471,
+        "p95Ms": 1828,
+        "errors": 0
+      },
+      "images": {
+        "total": 6,
+        "passed": 6,
+        "medianMs": 600,
+        "p95Ms": 1053,
+        "errors": 0
+      },
+      "direct": 17,
+      "failed": []
+    },
+    "second-live": {
+      "fileHash": "e800f4f9352ec347d08d4a8502db79dd07f2a69133a64a5f3af5cec89bd0cc57",
+      "current": false,
+      "text": {
+        "total": 38,
+        "passed": 37,
+        "medianMs": 1504,
+        "p95Ms": 2353,
+        "errors": 0
+      },
+      "images": {
+        "total": 6,
+        "passed": 6,
+        "medianMs": 669,
+        "p95Ms": 1865,
+        "errors": 0
+      },
+      "direct": 32,
+      "failed": [
+        "F11"
+      ]
+    },
+    "zone-retest": {
+      "fileHash": "ea97b7e31f5f54342d638f88711a5b264f777ff1ede49de96ccd77ffdf900e7e",
+      "current": false,
+      "text": {
+        "total": 4,
+        "passed": 4,
+        "medianMs": 1692,
+        "p95Ms": 2120,
+        "errors": 0
+      },
+      "images": null,
+      "direct": 4,
+      "failed": []
+    },
+    "study-local": {
+      "fileHash": "5a3abec4ca8c00616075015333a3d80a46b6a9121766c23ec120a57f6b5dc888",
+      "current": false,
+      "text": {
+        "total": 20,
+        "passed": 9,
+        "medianMs": 2,
+        "p95Ms": 8,
+        "errors": 0
+      },
+      "images": null,
+      "failed": [
+        "P02",
+        "P03",
+        "P04",
+        "P05",
+        "P06",
+        "P07",
+        "P08",
+        "P09",
+        "P10",
+        "P11",
+        "P12"
+      ]
+    },
+    "study-live": {
+      "fileHash": "44feb6b2a91908974bce8b345ca18f484b59a11f0183506a712aff752ee30326",
+      "current": false,
+      "text": {
+        "total": 20,
+        "passed": 16,
+        "medianMs": 1644,
+        "p95Ms": 2073,
+        "errors": 0
+      },
+      "images": null,
+      "direct": 17,
+      "failed": [
+        "P03",
+        "P05",
+        "P06",
+        "P12"
+      ]
+    },
+    "local": {
+      "fileHash": "84e42fb48fc5ddf57112de58a8a371d493a4eac5c70b38499ea7a4cbbf604fa1",
+      "current": false,
+      "text": {
+        "total": 38,
+        "passed": 38,
+        "medianMs": 1,
+        "p95Ms": 8,
+        "errors": 0
+      },
+      "images": null,
+      "failed": []
+    },
+    "final-live": {
+      "fileHash": "583f598e91dadc63eb925ec87da73ba5871a096ae132d5e05d1243938162d993",
+      "current": true,
+      "text": {
+        "total": 38,
+        "passed": 38,
+        "medianMs": 1641,
+        "p95Ms": 2314,
+        "errors": 0
+      },
+      "images": {
+        "total": 6,
+        "passed": 6,
+        "medianMs": 590,
+        "p95Ms": 1067,
+        "errors": 0
+      },
+      "direct": 31,
+      "failed": []
+    },
+    "final-local": {
+      "fileHash": "d7e4cf0321626df20f52a39fd35855fa2ecf2d02b779ab1cd55a099bf2a67f78",
+      "current": true,
+      "text": {
+        "total": 38,
+        "passed": 38,
+        "medianMs": 2,
+        "p95Ms": 8,
+        "errors": 0
+      },
+      "images": null,
+      "failed": []
+    },
+    "study-tuned-local": {
+      "fileHash": "f08f6f71c1f982cf73b1c0f4767d8975b90c19d8cbe40f345f1be6d8115f40d3",
+      "current": true,
+      "text": {
+        "total": 20,
+        "passed": 20,
+        "medianMs": 2,
+        "p95Ms": 7,
+        "errors": 0
+      },
+      "images": null,
+      "failed": []
+    },
+    "study-tuned-live": {
+      "fileHash": "4f46c0fd354640204ce9739d2045f0a0f1e72a63e8f9606f721ead1bfc7a4cad",
+      "current": true,
+      "text": {
+        "total": 20,
+        "passed": 19,
+        "medianMs": 1792,
+        "p95Ms": 2576,
+        "errors": 1
+      },
+      "images": null,
+      "direct": 17,
+      "failed": [
+        "T01"
+      ]
+    },
+    "study-t01-retry": {
+      "fileHash": "57b567d28c72560cfadc8ea9a68930578fb47bc714b28fae7f18f1b1d91f1ecb",
+      "current": true,
+      "text": {
+        "total": 1,
+        "passed": 1,
+        "medianMs": 2392,
+        "p95Ms": 2392,
+        "errors": 0
+      },
+      "images": null,
+      "direct": 1,
+      "failed": []
+    }
+  },
+  "browser": {
+    "browser": "Edg/159.0.4402.55",
+    "checks": 17,
+    "axe": "4.11.1",
+    "scans": 10,
+    "contrastPairs": 29,
+    "minContrast": 4.755,
+    "bytes": 432367,
+    "gzipBytes": 142372,
+    "medianFCP": [
+      [
+        1440,
+        900,
+        120
+      ],
+      [
+        390,
+        844,
+        112
+      ]
+    ]
+  },
+  "video": {
+    "captions": 55,
+    "seconds": 404.44,
+    "sha256": "7c75ffd636a6b703d66036044c62798c579ab87f99948b289a5c33a5eed965b3",
+    "checkedFile": true
+  }
+}

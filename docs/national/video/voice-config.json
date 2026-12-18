@@ -1,0 +1,11 @@
+{
+  "model": "qwen-audio-3.1-tts-plus",
+  "voice": "longanlingxin_v3.1",
+  "voiceName": "龙安灵心",
+  "language": "zh",
+  "sampleRate": 48000,
+  "rate": 1.02,
+  "instruction": "用自然温和的普通话女声讲解，像在同学身旁演示一件自己熟悉的作品。亲切、清晰，不用新闻播报腔，不夸张，不撒娇。数字和站名读清楚，句尾自然收住，问句略有起伏。Access AI 用英文读出，E 四、B 二、A 一分别读字母和数字。",
+  "source": "https://help.aliyun.com/zh/model-studio/qwen-audio-tts-http-api",
+  "voiceList": "https://help.aliyun.com/zh/model-studio/qwen-audio-tts-voice-list"
+}

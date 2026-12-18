@@ -11,6 +11,10 @@
     "build": "npm run typecheck && node scripts/build.cjs",
     "typecheck": "tsc --noEmit",
     "test:browser": "node tests/national-browser.cjs",
+    "test:performance": "node tests/national-performance.cjs",
+    "evaluate": "node tests/national-eval.cjs --extra",
+    "verify": "node scripts/verify-national.cjs",
+    "report": "node docs/national/render-report.cjs",
     "test": "node --test tests/*.test.cjs",
     "test:ai": "node --test tests/ai*.test.cjs"
   },

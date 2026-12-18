@@ -1,0 +1,133 @@
+{
+  "file": "AccessAI-national-1080p.mp4",
+  "sha256": "7c75ffd636a6b703d66036044c62798c579ab87f99948b289a5c33a5eed965b3",
+  "bytes": 41494411,
+  "durationSec": 404.44,
+  "decodedFrames": 12133,
+  "video": "1920x1080, H.264, yuv420p, 30 fps",
+  "audio": "Mandarin, synthetic narration, AAC 48 kHz",
+  "integratedLUFS": -17.01,
+  "truePeakDBTP": -1.46,
+  "voice": "longanlingxin_v3.1",
+  "captions": 55,
+  "chapters": [
+    {
+      "title": "为什么要做出行预检",
+      "startSec": 0.0
+    },
+    {
+      "title": "一趟真实的港铁行程",
+      "startSec": 26.6
+    },
+    {
+      "title": "让设施清单和工程公告相遇",
+      "startSec": 55.24
+    },
+    {
+      "title": "真实模型调用与证据核验",
+      "startSec": 85.12
+    },
+    {
+      "title": "对话中保留条件",
+      "startSec": 116.56
+    },
+    {
+      "title": "如果换乘站受阻",
+      "startSec": 146.08
+    },
+    {
+      "title": "把信息交给需要它的人",
+      "startSec": 175.64
+    },
+    {
+      "title": "昆明的乘车协助",
+      "startSec": 203.8
+    },
+    {
+      "title": "可重复的街区演练",
+      "startSec": 231.24
+    },
+    {
+      "title": "让照片成为线索",
+      "startSec": 260.4
+    },
+    {
+      "title": "同时受阻时怎么办",
+      "startSec": 293.32
+    },
+    {
+      "title": "弱网和无障碍使用",
+      "startSec": 322.6
+    },
+    {
+      "title": "如何判断系统有用",
+      "startSec": 349.4
+    },
+    {
+      "title": "下一步走向真实场景",
+      "startSec": 382.28
+    }
+  ],
+  "recordedAt": "2026-12-18T18:10:53.181Z",
+  "browser": "Edg/159.0.4402.55",
+  "method": "Edge browser screencast with real local HTTP and live model calls. Holds after interactions are added for narration.",
+  "requests": [
+    {
+      "endpoint": "/api/journey",
+      "status": 200,
+      "ms": 2076
+    },
+    {
+      "endpoint": "/api/journey",
+      "status": 200,
+      "ms": 2084
+    },
+    {
+      "endpoint": "/api/journey",
+      "status": 200,
+      "ms": 2163
+    },
+    {
+      "endpoint": "/api/sign",
+      "status": 200,
+      "ms": 1184
+    }
+  ],
+  "provider": [
+    {
+      "model": "qwen-plus",
+      "status": 200,
+      "ms": 1189
+    },
+    {
+      "model": "qwen-plus",
+      "status": 200,
+      "ms": 848
+    },
+    {
+      "model": "qwen-plus",
+      "status": 200,
+      "ms": 1205
+    },
+    {
+      "model": "qwen-plus",
+      "status": 200,
+      "ms": 851
+    },
+    {
+      "model": "qwen-plus",
+      "status": 200,
+      "ms": 1021
+    },
+    {
+      "model": "qwen-plus",
+      "status": 200,
+      "ms": 1130
+    },
+    {
+      "model": "qwen3.6-flash",
+      "status": 200,
+      "ms": 1175
+    }
+  ]
+}

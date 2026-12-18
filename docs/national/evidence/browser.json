@@ -1,0 +1,97 @@
+{
+  "browser": "Edg/159.0.4402.55",
+  "axe": "4.11.1",
+  "checks": [
+    "键盘跳至行程",
+    "换乘备选、经停提示、求助卡、分享恢复与解除限制",
+    "无密钥阅读历史调用、拒答、告示与重试记录，填入示例不自动发送",
+    "工程公告、原文、洗手间分区与弹层焦点恢复",
+    "昆明乘车沟通卡与本机隐私",
+    "站码搜索、交换、听力辅助、少经停及刷新后恢复收藏",
+    "还原链接、文字步骤、图层、地图缩放",
+    "自查清单与面向站员的求助卡",
+    "560 至 890 米、双重封闭无路、分步模拟中途改道",
+    "未配置时手动指定并确认受阻",
+    "离线自然语言、原文引用与行程应用",
+    "320 至 1440 像素布局、大字、对比度与手机助手",
+    "断网刷新，缓存只包含五个静态资源，离线仍可绕行",
+    "四轮追问保留用户指定行程，起终点不回退到示例",
+    "模拟模型连接失败，保留问题并切到本地，未重发请求",
+    "样图手动标记保留 115 厘米与原有封闭，未同意识别时零上传",
+    "直接打开 file 协议可离线使用"
+  ],
+  "screens": [
+    {
+      "name": "行程预检",
+      "passRules": 26,
+      "needsReview": [
+        "color-contrast"
+      ]
+    },
+    {
+      "name": "比较备选换乘站",
+      "passRules": 15,
+      "needsReview": [
+        "color-contrast"
+      ]
+    },
+    {
+      "name": "历史实测",
+      "passRules": 18,
+      "needsReview": [
+        "color-contrast"
+      ]
+    },
+    {
+      "name": "站点详情",
+      "passRules": 22,
+      "needsReview": [
+        "color-contrast"
+      ]
+    },
+    {
+      "name": "昆明协助",
+      "passRules": 15,
+      "needsReview": [
+        "color-contrast"
+      ]
+    },
+    {
+      "name": "文字步骤",
+      "passRules": 24,
+      "needsReview": [
+        "color-contrast"
+      ]
+    },
+    {
+      "name": "求助卡",
+      "passRules": 16,
+      "needsReview": [
+        "color-contrast"
+      ]
+    },
+    {
+      "name": "街区绕行",
+      "passRules": 25,
+      "needsReview": [
+        "color-contrast"
+      ]
+    },
+    {
+      "name": "助手引用",
+      "passRules": 24,
+      "needsReview": [
+        "color-contrast"
+      ]
+    },
+    {
+      "name": "手机高对比大字",
+      "passRules": 24,
+      "needsReview": [
+        "color-contrast"
+      ]
+    }
+  ],
+  "violations": [],
+  "errors": []
+}

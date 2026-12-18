@@ -1,0 +1,598 @@
+{
+  "date": "2026-12-18T18:21:20.040Z",
+  "browser": "Edg/159.0.4402.55",
+  "node": "v24.11.0",
+  "host": "127.0.0.1",
+  "method": "New navigations, browser cache and service worker bypassed, no network/CPU emulation. 7 measured runs per viewport after one warm-up. Machine-local samples only. Gzip is an offline estimate, not HTTP transfer size.",
+  "files": [
+    {
+      "name": "index.html",
+      "bytes": 814,
+      "gzipBytes": 575,
+      "sha256": "05b1bd2013aceaff75a02f2fefa65342bf6032504d17124808c950d61ca69b8f"
+    },
+    {
+      "name": "app-v5.css",
+      "bytes": 33156,
+      "gzipBytes": 8687,
+      "sha256": "1d00767a38e9b3a435d553391b122ff757ceeb8a6530fda870c7f0ccd08db91c"
+    },
+    {
+      "name": "app-v5.js",
+      "bytes": 395970,
+      "gzipBytes": 131730,
+      "sha256": "f82da756d73f36242e0ce4370b38e66fdd119e0075a3843320fbf214e09cf036"
+    },
+    {
+      "name": "app.webmanifest",
+      "bytes": 431,
+      "gzipBytes": 354,
+      "sha256": "07403d8be3177e0bfed66bf1d5ccb3af761c780898049758030524f6477af21f"
+    },
+    {
+      "name": "assets/mark.svg",
+      "bytes": 434,
+      "gzipBytes": 247,
+      "sha256": "50d7527a347eafd06d947bf14adb94dff2669b379f4e3f74b3d61507bdb6b8c2"
+    },
+    {
+      "name": "sw.js",
+      "bytes": 1562,
+      "gzipBytes": 779,
+      "sha256": "6d6430d3694826828383e1e379916bc45db2fa314dd1c7fa443666fb5ad085ce"
+    }
+  ],
+  "tests": [
+    {
+      "width": 1440,
+      "height": 900,
+      "medianFCP": 120,
+      "medianRouteReady": 80,
+      "runs": [
+        {
+          "fcpMs": 256,
+          "routeReadyMs": 87,
+          "domMs": 72,
+          "loadedMs": 73,
+          "count": 3
+        },
+        {
+          "fcpMs": 116,
+          "routeReadyMs": 77,
+          "domMs": 61,
+          "loadedMs": 62,
+          "count": 3
+        },
+        {
+          "fcpMs": 116,
+          "routeReadyMs": 80,
+          "domMs": 63,
+          "loadedMs": 63,
+          "count": 3
+        },
+        {
+          "fcpMs": 120,
+          "routeReadyMs": 79,
+          "domMs": 62,
+          "loadedMs": 62,
+          "count": 3
+        },
+        {
+          "fcpMs": 112,
+          "routeReadyMs": 73,
+          "domMs": 61,
+          "loadedMs": 61,
+          "count": 3
+        },
+        {
+          "fcpMs": 120,
+          "routeReadyMs": 81,
+          "domMs": 65,
+          "loadedMs": 66,
+          "count": 3
+        },
+        {
+          "fcpMs": 124,
+          "routeReadyMs": 81,
+          "domMs": 66,
+          "loadedMs": 66,
+          "count": 3
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "medianFCP": 112,
+      "medianRouteReady": 78,
+      "runs": [
+        {
+          "fcpMs": 112,
+          "routeReadyMs": 78,
+          "domMs": 62,
+          "loadedMs": 63,
+          "count": 3
+        },
+        {
+          "fcpMs": 108,
+          "routeReadyMs": 77,
+          "domMs": 64,
+          "loadedMs": 65,
+          "count": 3
+        },
+        {
+          "fcpMs": 112,
+          "routeReadyMs": 78,
+          "domMs": 62,
+          "loadedMs": 62,
+          "count": 3
+        },
+        {
+          "fcpMs": 108,
+          "routeReadyMs": 74,
+          "domMs": 58,
+          "loadedMs": 59,
+          "count": 3
+        },
+        {
+          "fcpMs": 108,
+          "routeReadyMs": 72,
+          "domMs": 56,
+          "loadedMs": 56,
+          "count": 3
+        },
+        {
+          "fcpMs": 112,
+          "routeReadyMs": 82,
+          "domMs": 67,
+          "loadedMs": 68,
+          "count": 3
+        },
+        {
+          "fcpMs": 224,
+          "routeReadyMs": 189,
+          "domMs": 173,
+          "loadedMs": 173,
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "contrast": [
+    {
+      "selector": ".place.start span",
+      "fg": [
+        255,
+        255,
+        255
+      ],
+      "bg": [
+        36,
+        88,
+        220
+      ],
+      "mode": "normal",
+      "ratio": 5.993
+    },
+    {
+      "selector": ".place.transfer span",
+      "fg": [
+        255,
+        255,
+        255
+      ],
+      "bg": [
+        41,
+        62,
+        95
+      ],
+      "mode": "normal",
+      "ratio": 10.777
+    },
+    {
+      "selector": ".place.finish span",
+      "fg": [
+        255,
+        255,
+        255
+      ],
+      "bg": [
+        194,
+        59,
+        33
+      ],
+      "mode": "normal",
+      "ratio": 5.328
+    },
+    {
+      "selector": ".actions .primary",
+      "fg": [
+        255,
+        255,
+        255
+      ],
+      "bg": [
+        39,
+        86,
+        223
+      ],
+      "mode": "normal",
+      "ratio": 6.029
+    },
+    {
+      "selector": ".profile-select button[aria-pressed=true]",
+      "fg": [
+        25,
+        74,
+        201
+      ],
+      "bg": [
+        237,
+        243,
+        255
+      ],
+      "mode": "normal",
+      "ratio": 6.586
+    },
+    {
+      "selector": ".save",
+      "fg": [
+        24,
+        38,
+        60
+      ],
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "mode": "normal",
+      "ratio": 15.203
+    },
+    {
+      "selector": ".map-toggle button[aria-pressed=true]",
+      "fg": [
+        24,
+        63,
+        174
+      ],
+      "bg": [
+        237,
+        243,
+        255
+      ],
+      "mode": "normal",
+      "ratio": 7.99
+    },
+    {
+      "selector": ".assistant-open",
+      "fg": [
+        255,
+        255,
+        255
+      ],
+      "bg": [
+        39,
+        86,
+        223
+      ],
+      "mode": "normal",
+      "ratio": 6.029
+    },
+    {
+      "selector": ".region",
+      "fg": [
+        24,
+        63,
+        174
+      ],
+      "bg": [
+        242,
+        246,
+        255
+      ],
+      "mode": "normal",
+      "ratio": 8.217
+    },
+    {
+      "selector": ".work-note.compact strong",
+      "fg": [
+        121,
+        59,
+        11
+      ],
+      "bg": [
+        255,
+        246,
+        232
+      ],
+      "mode": "normal",
+      "ratio": 8.021
+    },
+    {
+      "selector": ".place.start span",
+      "fg": [
+        255,
+        255,
+        255
+      ],
+      "bg": [
+        36,
+        88,
+        220
+      ],
+      "mode": "high",
+      "ratio": 5.993
+    },
+    {
+      "selector": ".place.transfer span",
+      "fg": [
+        255,
+        255,
+        255
+      ],
+      "bg": [
+        41,
+        62,
+        95
+      ],
+      "mode": "high",
+      "ratio": 10.777
+    },
+    {
+      "selector": ".place.finish span",
+      "fg": [
+        255,
+        255,
+        255
+      ],
+      "bg": [
+        194,
+        59,
+        33
+      ],
+      "mode": "high",
+      "ratio": 5.328
+    },
+    {
+      "selector": ".actions .primary",
+      "fg": [
+        255,
+        255,
+        255
+      ],
+      "bg": [
+        39,
+        86,
+        223
+      ],
+      "mode": "high",
+      "ratio": 6.029
+    },
+    {
+      "selector": ".profile-select button[aria-pressed=true]",
+      "fg": [
+        25,
+        74,
+        201
+      ],
+      "bg": [
+        237,
+        243,
+        255
+      ],
+      "mode": "high",
+      "ratio": 6.586
+    },
+    {
+      "selector": ".save",
+      "fg": [
+        24,
+        38,
+        60
+      ],
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "mode": "high",
+      "ratio": 15.203
+    },
+    {
+      "selector": ".map-toggle button[aria-pressed=true]",
+      "fg": [
+        24,
+        63,
+        174
+      ],
+      "bg": [
+        237,
+        243,
+        255
+      ],
+      "mode": "high",
+      "ratio": 7.99
+    },
+    {
+      "selector": ".assistant-open",
+      "fg": [
+        255,
+        255,
+        255
+      ],
+      "bg": [
+        39,
+        86,
+        223
+      ],
+      "mode": "high",
+      "ratio": 6.029
+    },
+    {
+      "selector": ".region",
+      "fg": [
+        24,
+        63,
+        174
+      ],
+      "bg": [
+        242,
+        246,
+        255
+      ],
+      "mode": "high",
+      "ratio": 8.217
+    },
+    {
+      "selector": ".work-note.compact strong",
+      "fg": [
+        121,
+        59,
+        11
+      ],
+      "bg": [
+        255,
+        246,
+        232
+      ],
+      "mode": "high",
+      "ratio": 8.021
+    },
+    {
+      "selector": "line-ISL",
+      "mode": "all",
+      "fg": [
+        255,
+        255,
+        255
+      ],
+      "bg": [
+        7,
+        99,
+        188
+      ],
+      "ratio": 5.966
+    },
+    {
+      "selector": "line-TKL",
+      "mode": "all",
+      "fg": [
+        255,
+        255,
+        255
+      ],
+      "bg": [
+        131,
+        81,
+        191
+      ],
+      "ratio": 5.392
+    },
+    {
+      "selector": "line-TWL",
+      "mode": "all",
+      "fg": [
+        255,
+        255,
+        255
+      ],
+      "bg": [
+        206,
+        48,
+        61
+      ],
+      "ratio": 5.104
+    },
+    {
+      "selector": "line-EAL",
+      "mode": "all",
+      "fg": [
+        255,
+        255,
+        255
+      ],
+      "bg": [
+        8,
+        123,
+        169
+      ],
+      "ratio": 4.755
+    },
+    {
+      "selector": "line-KTL",
+      "mode": "all",
+      "fg": [
+        255,
+        255,
+        255
+      ],
+      "bg": [
+        0,
+        127,
+        80
+      ],
+      "ratio": 5.058
+    },
+    {
+      "selector": "line-TCL",
+      "mode": "all",
+      "fg": [
+        255,
+        255,
+        255
+      ],
+      "bg": [
+        182,
+        83,
+        0
+      ],
+      "ratio": 4.969
+    },
+    {
+      "selector": "line-SIL",
+      "mode": "all",
+      "fg": [
+        255,
+        255,
+        255
+      ],
+      "bg": [
+        101,
+        120,
+        0
+      ],
+      "ratio": 4.953
+    },
+    {
+      "selector": "line-TML",
+      "mode": "all",
+      "fg": [
+        255,
+        255,
+        255
+      ],
+      "bg": [
+        151,
+        65,
+        53
+      ],
+      "ratio": 6.723
+    },
+    {
+      "selector": "line-DRL",
+      "mode": "all",
+      "fg": [
+        255,
+        255,
+        255
+      ],
+      "bg": [
+        175,
+        53,
+        123
+      ],
+      "ratio": 5.804
+    }
+  ]
+}

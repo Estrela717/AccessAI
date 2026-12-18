@@ -6,6 +6,11 @@ data/mtr/*.csv -text
 src/**/*.ts text eol=lf
 src/**/*.tsx text eol=lf
 src/**/*.css text eol=lf
+src/offline.js text eol=lf
+docs/national/*.cjs text eol=lf
+docs/national/*.html text eol=lf
+docs/national/*.css text eol=lf
+docs/national/video/*.cjs text eol=lf
 lib/*.cjs text eol=lf
 lib/generated/*.cjs text eol=lf
 tests/*.cjs text eol=lf

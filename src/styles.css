@@ -103,6 +103,17 @@ button:hover:not(:disabled).icon,.text-btn:hover:not(:disabled),button:hover:not
 .summary .text-btn{color:var(--secondary);font-size:.875rem;padding-right:2px}
 .line-sequence{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:11px 0 16px;color:#778599}
 .line-sequence .row{gap:7px}
+.other-transfer{color:var(--blue-deep);padding:3px 4px;margin-left:auto;min-height:32px;font-size:.875rem;font-weight:600;border-radius:6px}
+.other-transfer:hover{background:var(--tint)}
+.skip-transfer{display:grid;grid-template-columns:1fr auto;text-align:left;align-items:center;gap:4px;width:100%;color:var(--blue-deep);border-radius:12px;background:var(--tint);padding:10px 14px;margin-bottom:12px}
+.skip-transfer span{grid-column:1/-1;font-size:.875rem;color:var(--secondary)}
+.transfer-plan{display:grid;gap:12px;background:var(--soft);padding:18px;border:1px solid var(--line);border-radius:16px}
+.transfer-choices .transfer-plan>*{margin:0}
+.transfer-plan .primary,.transfer-plan .soft{white-space:normal;height:auto;padding-block:12px}
+.transfer-table{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px}
+.transfer-table span{color:var(--secondary);font-size:.875rem}
+.transfer-table strong{display:block;color:var(--blue-deep);font-size:1.125rem}
+@media(max-width:420px){.transfer-table{grid-template-columns:1fr 1fr}.transfer-table span:first-child{grid-column:1/-1}}
 .line-tag{display:inline-flex;align-items:center;font-size:.875rem;color:white;border-radius:6px;line-height:1.45;padding:3px 10px;font-weight:650;letter-spacing:.015em}
 .visits li{position:relative}
 .visits li:not(:last-child)::before{content:"";position:absolute;left:11px;top:35px;bottom:-20px;width:2px;background:#d9e0ed}

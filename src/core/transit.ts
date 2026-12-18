@@ -2,7 +2,7 @@ import data from '../../data/transit.json';
 
 export type Profile = 'wheelchair' | 'vision' | 'hearing';
 export const profiles = { wheelchair: '轮椅出行', vision: '视力辅助', hearing: '听力辅助' } as const;
-export type RailInput = { from: string; to: string; profile: Profile; prefer: 'transfers' | 'stops' };
+export type RailInput = { from: string; to: string; profile: Profile; prefer: 'transfers' | 'stops'; avoidTransfer?: string };
 export interface Station {
   id: string; name: string; en: string; number: string; yes: Partial<Record<string, string>>;
 }
@@ -98,7 +98,7 @@ type State = { id:string; route:number; cost:number; chain:Arc[] };
 // Search product states (station, service pattern). A branch switch is a
 // connection even if the colour of the line stays the same. Changing services
 // at a works station can be avoided; passing through never implies lift use.
-export function planRail(input:RailInput, avoidTransfer?:string):Trip | null {
+export function planRail(input:RailInput, avoidTransfer=input.avoidTransfer):Trip | null {
   const { from, to, prefer } = input;
   if (!graph.has(from) || !graph.has(to)) return null;
   const frontier:State[] = [{id:from,route:-1,cost:0,chain:[]}];
@@ -135,11 +135,34 @@ export function planRail(input:RailInput, avoidTransfer?:string):Trip | null {
   return null;
 }
 
+export function transferNames(t:Trip) {
+  return t.visits.slice(1,-1).map(nameOf).join('、')||'无需换乘';
+}
+export function passNote(trip:Trip,id:string){
+  const passes=trip.segments.flatMap(s=>s.stops.slice(1)).filter(s=>s===id).length;
+  return passes?'列车仍经过'+nameOf(id)+(passes>1?' '+passes+' 次，可能需要折返，请核实乘车安排':'，无需在此换乘')+'。':
+    '本次站序不经过'+nameOf(id)+'。';
+}
+// Compare the two paths under the same preference. This is a passenger's
+// constraint, never a claim that the entire station is shut.
+export function transferOptions(input:RailInput){
+  const base={...input,avoidTransfer:undefined};
+  const original=planRail(base)!;
+  return original.visits.slice(1,-1).map(id=>{
+    const rail={...base,avoidTransfer:id};
+    const trip=planRail(rail);
+    const delta=(n:number,unit:string)=>n===0?unit+'不变':(n>0?'增加':'减少')+Math.abs(n)+(unit==='站数'?' 站':' 次换乘');
+    const change=trip?delta(trip.count-original.count,'站数')+'，'+delta(trip.transfers-original.transfers,'换乘次数')+'。'+passNote(trip,id):
+      '现有站序未找到其他换乘方案。请先联系站员确认无障碍换乘或其他交通安排。';
+    return {id,rail,trip,original,change};
+  });
+}
 export function requestCard(input: RailInput, trip:Trip) {
   const needs = {wheelchair:'我使用轮椅，请帮我确认无台阶的进出站路线、电梯运行情况和上车折板。',vision:'我需要视力辅助，请引导我前往站台并提示换乘位置。',hearing:'我需要听力辅助，请用文字或手势告诉我乘车方向和换乘安排。'};
   return ['您好！'+needs[input.profile],input.from === input.to ? '我正在查询'+nameOf(input.from)+'站。' :
     '我想从'+nameOf(input.from)+'站到'+nameOf(input.to)+'站。',
-    trip.transfers ? '预检建议在'+trip.visits.slice(1,-1).map(nameOf).join('、')+'换乘，请帮我核实。' : '',
+    input.avoidTransfer?'我不方便在'+nameOf(input.avoidTransfer)+'换乘。'+passNote(trip,input.avoidTransfer):'',
+    trip.transfers ? '预检建议在'+transferNames(trip)+'换乘，请帮我核实。' : '',
     ...trip.notices.map(w=>nameOf(w.station)+'站的'+w.scope+'有工程公告，请问现在可用吗？如不可用，请帮我安排替代方式。'),
     '谢谢！'].filter(Boolean).join('\n');
 }

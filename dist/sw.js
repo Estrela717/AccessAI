@@ -1,7 +1,7 @@
 /* Static entry points only. Do not persist any request to /api, a query,
    an external URL, a sign image or an authenticated response. */
 const prefix='accessai-v5-'+self.registration.scope+'-';
-const cacheKey=prefix+'0b50e41e53a5d6';
+const cacheKey=prefix+'7f6507102cc4ca';
 const urls=["index.html","app-v5.js","app-v5.css","assets/mark.svg","app.webmanifest"].map(name=>new URL(name,self.registration.scope).href);
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{

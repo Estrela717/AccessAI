@@ -62,7 +62,7 @@ test('ranked citations are allowlisted, warnings are pinned and invented prose i
     const ctx=context(async(_,opts)=>{
       assert.equal(opts.redirect,'error');
       const body=JSON.parse(opts.body);
-      if(!round++){assert.equal(body.tools.length,5);return choice({content:'编造的实时状态',tool_calls:[call('search_facilities',{topics:['lift'],profile:'keep'})]})}
+      if(!round++){assert.equal(body.tools.length,6);return choice({content:'编造的实时状态',tool_calls:[call('search_facilities',{topics:['lift'],profile:'keep'})]})}
       assert.equal(body.messages.at(-2).role,'tool');
       return choice({content:JSON.stringify(secondary)});
     });

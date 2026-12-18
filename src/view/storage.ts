@@ -22,16 +22,18 @@ export function persist(key:'saved'|'display',data:unknown){
 export const onlyCurrent=(s:State):State=>s.view==='rail'?{...defaults,rail:s.rail}:{...defaults,view:'walk',walk:s.walk};
 export function keyOf(s:State){
   if(s.view==='rail'){
-    const {from,to,profile,prefer}=s.rail;
-    return ['rail',from,to,profile,prefer].join('-');
+    const {from,to,profile,prefer,avoidTransfer}=s.rail;
+    return ['rail',from,to,profile,prefer,avoidTransfer].join('-');
   }
   const {origin,destination,width,closed,avoidRamp}=s.walk;
   return ['walk',origin,destination,width,avoidRamp,...[...closed].sort()].join('-');
 }
 export function summary(s:State) {
   if(s.view==='rail'){
-    const {from,to,profile,prefer}=s.rail;
-    return '#'+new URLSearchParams({mode:'rail',from,to,profile,prefer}).toString();
+    const {from,to,profile,prefer,avoidTransfer}=s.rail;
+    const p=new URLSearchParams({mode:'rail',from,to,profile,prefer});
+    if(avoidTransfer)p.set('noTransfer',avoidTransfer);
+    return '#'+p.toString();
   }
   const {origin,destination,width,closed,avoidRamp}=s.walk;
   return '#'+new URLSearchParams({mode:'walk',origin,destination,width:String(width),closed:closed.join(','),avoid:avoidRamp?'1':'0'}).toString();
@@ -43,5 +45,6 @@ export function parse(hash:string):State|null{
   const read=val('mode');
   const state:State=read==='rail'?{...defaults,rail:{from:val('from'),to:val('to'),profile:val('profile') as State['rail']['profile'],prefer:val('prefer') as State['rail']['prefer']}}:
     {...defaults,view:'walk',walk:{origin:val('origin'),destination:val('destination'),width:Number(val('width')),closed:val('closed')?val('closed').split(','):[],avoidRamp:val('avoid')==='1'}};
+  if(read==='rail'&&p.has('noTransfer'))state.rail.avoidTransfer=val('noTransfer');
   return validateState(state)&&summary(state)===hash?state:null;
 }

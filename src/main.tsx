@@ -7,7 +7,7 @@ import {checked, credit, edge, nameOf, planRail, planWalk, profiles,
 import './styles.css';
 import './view/content.css';
 import {RouteMap} from './view/Map';
-import {RailPanel, StationPicker, StationDetail, TripCard} from './view/Rail';
+import {RailPanel, StationPicker, StationDetail, TripCard, TransferDialog} from './view/Rail';
 import {Comparison, EdgeDetail, WalkPicker, WalkPanel, WalkSteps} from './view/Walk';
 import {Assistant, Dock, SignReader, type ChatProps} from './view/Assistant';
 import {Dialog, External, Sources, copyText} from './view/ui';
@@ -16,7 +16,7 @@ import {capabilities,local} from './view/cloud';
 import {Cities,Kunming} from './view/Kunming';
 import {initialAssistance,type Assistance} from './core';
 
-type Modal='help'|'display'|'saved'|'station'|'from'|'to'|'settings'|'card'|'comparison'|'steps'|'edge'|'place'|'assistant'|'camera'|'share'|'cities'|'kunming';
+type Modal='help'|'display'|'saved'|'station'|'from'|'to'|'settings'|'card'|'comparison'|'steps'|'edge'|'place'|'assistant'|'camera'|'share'|'cities'|'kunming'|'transfer';
 const home=parse(location.hash);
 if (location.protocol!=='file:') {
   const manifest=document.createElement('link');
@@ -79,7 +79,12 @@ function App(){
     document.documentElement.dataset.contrast=prefs.contrast?'high':'normal';
     document.documentElement.dataset.motion=prefs.still?'off':'on';
   },[prefs]);
-  function changeRail(value:RailInput){apply({...state,view:'rail',rail:value})}
+  function changeRail(value:RailInput){
+    if(value.avoidTransfer&&([value.from,value.to].includes(value.avoidTransfer)||!planRail(value))){
+      notify('该行程与换乘限制冲突。请先通过“调整换乘”核实并解除限制。');return;
+    }
+    apply({...state,view:'rail',rail:value});
+  }
   function changeWalk(value:WalkInput){apply({...state,view:'walk',walk:value})}
   function open(which:Modal,key:string){setTarget(key);setModal(which)}
   const station=(s:string)=>open('station',s);
@@ -124,6 +129,7 @@ function App(){
         })}</div>
         <p className="minor">换乘仅连接同一车站编号，未收录站外接驳。不同支线会计作衔接，实际直通安排以站方为准。</p></div>);
       case 'card':return dialog('我的出行卡',<TripCard input={rail} trip={trip} notify={notify}/>);
+      case 'transfer':return dialog('比较换乘方案',<TransferDialog input={rail} trip={trip} change={changeRail}/>);
       case 'steps':return dialog('分步演练',<WalkSteps walk={walk} trip={path} step={step} setStep={setStep} notify={notify} onFinish={close}
         onBlock={w=>apply({...state,walk:w},'保留净宽要求，从当前节点重新规划')}/>);
       case 'edge':return dialog(edge(target)!.label,<EdgeDetail id={target} walk={walk} onChange={changeWalk}/>);
@@ -138,7 +144,8 @@ function App(){
             const title=a?nameOf(s.rail.from)+' 至 '+nameOf(s.rail.to):walkName(s.walk.origin)+' 至 '+walkName(s.walk.destination);
             return <li key={tag}><button className="recall" onClick={()=>apply({...state,view:s.view,[s.view]:s[s.view]},'已恢复行程')}>
               {a?<TrainFront/>:<Footprints/>}<span><strong>{title}</strong>
-                <small>{a?'港铁 · '+profiles[s.rail.profile]+' · '+(s.rail.prefer==='transfers'?'少换乘':'少经停'):
+                <small>{a?'港铁 · '+profiles[s.rail.profile]+' · '+(s.rail.prefer==='transfers'?'少换乘':'少经停')+
+                  (s.rail.avoidTransfer?' · 不在'+nameOf(s.rail.avoidTransfer)+'换乘':''):
                 '演练 · '+s.walk.width+' 厘米 · '+s.walk.closed.length+' 处受阻'+(s.walk.avoidRamp?' · 避开坡道':'')}</small></span></button>
               <button className="icon" aria-label={'移除收藏 '+title} onClick={()=>updateSaved(saved.filter(x=>keyOf(x)!==tag),'已移除收藏')}><Trash2/></button></li>;
           })}</ul>}
@@ -194,7 +201,7 @@ function App(){
     <main className="workspace">
       <section className="panel" ref={panel} aria-label="行程设置" tabIndex={-1} id="controls">
         {isRail?<RailPanel input={rail} trip={trip} change={changeRail} pick={pick} station={station}
-          card={()=>setModal('card')} saved={active} save={toggleSaved} preferences={()=>setModal('settings')} cities={()=>setModal('cities')}/>:
+          card={()=>setModal('card')} saved={active} save={toggleSaved} compare={()=>setModal('transfer')} preferences={()=>setModal('settings')} cities={()=>setModal('cities')}/>:
           <WalkPanel input={walk} path={path} change={changeWalk} pick={pick} notify={notify} saved={active} save={toggleSaved}
             compare={()=>setModal('comparison')} camera={camera} showStep={()=>{setStep(0);setModal('steps')}} selectEdge={showEdge}/>}
       </section>

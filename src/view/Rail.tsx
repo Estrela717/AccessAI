@@ -1,8 +1,8 @@
 import {useState} from 'react';
 import {Accessibility, ArrowDownUp, ArrowRight, Bookmark, Check, ChevronDown, ChevronRight, CircleHelp, Ear,
-  Eye, FileText, ListChecks, MapPin, Search, SlidersHorizontal, TrainFront} from 'lucide-react';
+  Eye, FileText, ListChecks, MapPin, Search, SlidersHorizontal, TrainFront, Route, Undo2} from 'lucide-react';
 import {byId, facility, groups, labels, lines, lookup, nameOf, profiles, railNotice, requestCard, stationLines,
-  stations, workAt, type Profile, type RailInput, type Trip} from '../core';
+  passNote, stations, transferOptions, transferNames, workAt, type Profile, type RailInput, type Trip} from '../core';
 import {Sources, TextTools, TransferIcon, WorkNote, type Announce} from './ui';
 
 export const profileIcons={wheelchair:Accessibility,vision:Eye,hearing:Ear};
@@ -77,9 +77,9 @@ export function primaryFacilities(id:string,profile:Profile,transfer=false) {
 }
 type RailProps={
   input:RailInput; trip:Trip; change:(rail:RailInput)=>void; pick:(which:'from'|'to')=>void;
-  station:(id:string)=>void; card:()=>void; saved:boolean; save:()=>void; preferences:()=>void; cities:()=>void;
+  station:(id:string)=>void; card:()=>void; saved:boolean; save:()=>void; preferences:()=>void; cities:()=>void; compare:()=>void;
 };
-export function RailPanel({input,trip,change,pick,station,card,saved,save,preferences,cities}:RailProps) {
+export function RailPanel({input,trip,change,pick,station,card,saved,save,preferences,cities,compare}:RailProps) {
   return <>
     <div className="panel-scroll">
       <div className="row spread heading"><h1>行程预检</h1>
@@ -94,7 +94,12 @@ export function RailPanel({input,trip,change,pick,station,card,saved,save,prefer
       </div>
       {trip.count>0&&<div className="line-sequence">
         {trip.segments.map((s,i)=><span className="row" key={i}>{i>0&&<ArrowRight size={15} aria-label="换乘"/>}<LineBadge id={s.line}/></span>)}
+        {(trip.transfers>0||input.avoidTransfer)&&<button className="other-transfer row" onClick={compare}>
+          <Route size={16}/>{input.avoidTransfer?'调整换乘':'换乘备选'}</button>}
       </div>}
+      {input.avoidTransfer&&<button className="skip-transfer" onClick={compare}>
+        <b>不在{nameOf(input.avoidTransfer)}换乘</b><ChevronRight size={16}/>
+        <span>{passNote(trip,input.avoidTransfer)}</span></button>}
       {trip.notices.map(w=><WorkNote key={w.station} work={w} compact onOpen={()=>station(w.station)}/>)}
       <ol className="visits">{trip.visits.map((id,i)=>{
         const transfer=i>0&&i<trip.visits.length-1;
@@ -146,6 +151,34 @@ export function StationDetail({id,input,onChange,notify}:{id:string;input:RailIn
   </div>;
 }
 
+export function TransferDialog({input,trip,change}:{input:RailInput;trip:Trip;change:(r:RailInput)=>void}){
+  const options=transferOptions(input);
+  const restore={...input,avoidTransfer:undefined};
+  const current=input.avoidTransfer;
+  return <div className="modal-pad reading transfer-choices">
+    <h3>{nameOf(input.from)}站 → {nameOf(input.to)}站</h3>
+    <p>当前共 {trip.count} 站，{trip.transfers?'在'+transferNames(trip)+'换乘':'无需换乘'}。一次比较一个换乘限制，列车仍可能经停。</p>
+    {current?<div className="transfer-plan">
+      <h3>已设置不在{nameOf(current)}换乘</h3><p>{passNote(trip,current)}</p>
+      <button className="soft" onClick={()=>change(restore)}><Undo2/>解除换乘限制</button>
+    </div>:options.map(({id,rail,trip:other,change:info})=>
+      <section className="transfer-plan" key={id}>
+        <h3>不在{nameOf(id)}换乘</h3>
+        {other?<><div className="transfer-table">
+          <span>改在<strong>{transferNames(other)}</strong></span>
+          <span>经停<strong>{other.count} 站</strong></span>
+          <span>换乘<strong>{other.transfers} 次</strong></span>
+        </div>
+        <p>{info}</p>
+        {other.visits.slice(1,-1).map(stop=><p key={stop}><strong>{nameOf(stop)}站</strong> · {primaryFacilities(stop,input.profile,true)}</p>)}
+        {other.notices.map(w=><WorkNote key={w.station} work={w}/>)}
+        <button className="primary" onClick={()=>change(rail)}><Check/>改在{transferNames(other)}换乘</button></>:
+          <p>{info}</p>}
+      </section>)}
+    <p className="minor">比较仅基于公开站序。站内步行距离、换乘通道、电梯状态及班次均需向站方确认。若整站封闭，请遵照运营公告。</p>
+    <Sources/>
+  </div>;
+}
 export function TripCard({input,trip,notify}:{input:RailInput;trip:Trip;notify:Announce}){
   const [help,setHelp]=useState(false);
   const [verified,setVerified]=useState<number[]>([]);
@@ -153,7 +186,8 @@ export function TripCard({input,trip,notify}:{input:RailInput;trip:Trip;notify:A
     input.profile==='wheelchair'?'已询问上下车折板与站台间隙':input.profile==='vision'?'已确认站员引导安排':'已准备好文字沟通方式'];
   const card=requestCard(input,trip);
   const steps=trip.segments.map(s=>nameOf(s.stops[0])+'站乘'+lines[s.line].label+'，往'+nameOf(s.direction)+'方向，经过 '+(s.stops.length-1)+' 站，到'+nameOf(s.stops.at(-1)!)+'站下车。');
-  const brief=[profiles[input.profile]+' · 行程预检',...steps,...trip.visits.map((id,i)=>nameOf(id)+'站，'+primaryFacilities(id,input.profile,i>0&&i<trip.visits.length-1)),
+  const constraint=input.avoidTransfer?'不在'+nameOf(input.avoidTransfer)+'换乘。'+passNote(trip,input.avoidTransfer):'';
+  const brief=[profiles[input.profile]+' · 行程预检',constraint,...steps,...trip.visits.map((id,i)=>nameOf(id)+'站，'+primaryFacilities(id,input.profile,i>0&&i<trip.visits.length-1)),
     ...trip.notices.map(w=>w.scope+'有工程计划，请先联系站方。'),railNotice].join('\n');
   return <div className="modal-pad reading trip-card">
     <div className="pills tabs row even"><button aria-pressed={!help} onClick={()=>setHelp(false)}>行程清单</button>
@@ -161,6 +195,7 @@ export function TripCard({input,trip,notify}:{input:RailInput;trip:Trip;notify:A
     {help?<><div className="show-card">{card}</div><TextTools text={card} notify={notify} printable/></>:
       <>
         <h3><TrainFront/>{nameOf(input.from)}站 {trip.count>0&&<>至 {nameOf(input.to)}站</>}</h3>
+        {constraint&&<p>{constraint}</p>}
         {trip.notices.map(w=><WorkNote key={w.station} work={w}/>)}
         <ol className="directions">{steps.map(s=><li key={s}>{s}</li>)}</ol>
         <ul className="facts">{trip.visits.map((id,i)=><li key={id}><b>{nameOf(id)}站</b> {primaryFacilities(id,input.profile,i>0&&i<trip.visits.length-1)}</li>)}</ul>

@@ -1,0 +1,729 @@
+{
+  "started": "2026-12-18T17:52:41.286Z",
+  "kind": "local",
+  "node": "v24.11.0",
+  "evidenceHashes": {
+    "tests/guide-cases.cjs": "7e68889441d6605af730fe90599d866c852743286632a62ae60168c9280160f1",
+    "src/core/guide.ts": "c97d47850a66608815fc0d07c36dc4964bb5fbcbfaf2de139af5d4b8e7b931a0",
+    "src/core/transit.ts": "c96d1d770f1166afeb0feba58f098f8cd886ec1cc053c36bd108bd003c1b7f6c",
+    "src/core/walk.ts": "1150704e12aff1d80508d0c734a1e64a24f8d739e5facf910ad040a2d03f3b34",
+    "src/core/kunming.ts": "51ccfbd65aed2d7595519580ddd706f843043a514e9f44e71697eaf7efb8fd23",
+    "data/transit.json": "f80ede4d733ef3b88b14951da906112445573c485b4deb151e2e837bcf390ccf",
+    "lib/journey.cjs": "e6cc756cfcbf0fa5bdfca240da8d0eaac72325e618ce948e8b6fd8d4f8796e6b",
+    "lib/vision.cjs": "a491bc62c14fb69f9931ed30e0b8bbea64429e5f14dc3bae2a1902c580805f07",
+    "tests/study-cases.cjs": "e7a92668b5917c5388d8a1e0c8b81342f9c473f55f27e969d812a228c45a1cae"
+  },
+  "text": [
+    {
+      "id": "T01",
+      "message": "如果不方便在北角换乘呢？",
+      "context": {},
+      "expected": {
+        "task": "compare_transfer",
+        "required": [
+          "QUB-AJ8",
+          "YAT-WORK",
+          "MTR-LINES"
+        ],
+        "phrase": "仍经过北角",
+        "forbidden": []
+      },
+      "pass": true,
+      "checks": {
+        "action": true,
+        "required": true,
+        "forbidden": true,
+        "phrase": true,
+        "refusal": true
+      },
+      "task": "compare_transfer",
+      "title": "不在北角换乘",
+      "detail": "改在鲗鱼涌换乘，经过 8 站，换乘 1 次。站数不变，换乘次数不变。列车仍经过北角，无需在此换乘。鲗鱼涌站有付费区电梯记录，请向站员核实换乘通道。油塘站 · 工程公告，B2 出入口至地面电梯有停用工程公告，计划自 2026-06-22 至 2027 年第一季度，时间可能调整，请先问站员。",
+      "sourceIds": [
+        "CEN-AJ3",
+        "CEN-AJ8",
+        "QUB-AJ8",
+        "QUB-MJ2",
+        "YAT-WORK",
+        "YAT-AJ3",
+        "YAT-AJ4",
+        "MTR-LINES"
+      ],
+      "trace": [],
+      "ranked": false,
+      "ms": 16
+    },
+    {
+      "id": "T02",
+      "message": "换乘站电梯坏了，能不能到别处转车？",
+      "context": {},
+      "expected": {
+        "task": "compare_transfer",
+        "required": [
+          "QUB-AJ8",
+          "MTR-LINES"
+        ],
+        "phrase": "鲗鱼涌",
+        "forbidden": []
+      },
+      "pass": true,
+      "checks": {
+        "action": true,
+        "required": true,
+        "forbidden": true,
+        "phrase": true,
+        "refusal": true
+      },
+      "task": "compare_transfer",
+      "title": "不在北角换乘",
+      "detail": "改在鲗鱼涌换乘，经过 8 站，换乘 1 次。站数不变，换乘次数不变。列车仍经过北角，无需在此换乘。鲗鱼涌站有付费区电梯记录，请向站员核实换乘通道。油塘站 · 工程公告，B2 出入口至地面电梯有停用工程公告，计划自 2026-06-22 至 2027 年第一季度，时间可能调整，请先问站员。",
+      "sourceIds": [
+        "CEN-AJ3",
+        "CEN-AJ8",
+        "QUB-AJ8",
+        "QUB-MJ2",
+        "YAT-WORK",
+        "YAT-AJ3",
+        "YAT-AJ4",
+        "MTR-LINES"
+      ],
+      "trace": [],
+      "ranked": false,
+      "ms": 8
+    },
+    {
+      "id": "T03",
+      "message": "我不方便在欣澳换乘，能走别的路线吗？",
+      "context": {
+        "rail": {
+          "from": "CEN",
+          "to": "DIS",
+          "profile": "wheelchair",
+          "prefer": "transfers"
+        }
+      },
+      "expected": {
+        "task": "compare_transfer",
+        "required": [
+          "MTR-LINES"
+        ],
+        "phrase": "未找到备选",
+        "forbidden": []
+      },
+      "pass": true,
+      "checks": {
+        "action": true,
+        "required": true,
+        "forbidden": true,
+        "phrase": true,
+        "refusal": true
+      },
+      "task": "compare_transfer",
+      "title": "不在欣澳换乘 · 未找到备选",
+      "detail": "现有站序未找到其他换乘方案。请先联系站员确认无障碍换乘或其他交通安排。",
+      "sourceIds": [
+        "MTR-LINES"
+      ],
+      "trace": [],
+      "ranked": false,
+      "ms": 5
+    },
+    {
+      "id": "T04",
+      "message": "北角整站关闭，我不能经过北角站",
+      "context": {},
+      "expected": {
+        "task": "clarify",
+        "required": [],
+        "phrase": "",
+        "forbidden": []
+      },
+      "pass": true,
+      "checks": {
+        "action": true,
+        "required": true,
+        "forbidden": true,
+        "phrase": true,
+        "refusal": true
+      },
+      "task": "clarify",
+      "title": "还需要确认一下",
+      "detail": "当前只能比较不在某站换乘的方案，列车仍可能经停。无法核实封站或跳站运行，请咨询港铁。",
+      "sourceIds": [],
+      "trace": [],
+      "ranked": false,
+      "ms": 2
+    },
+    {
+      "id": "T05",
+      "message": "不在荔景换乘可以吗？",
+      "context": {
+        "rail": {
+          "from": "CEN",
+          "to": "DIS",
+          "profile": "wheelchair",
+          "prefer": "transfers"
+        }
+      },
+      "expected": {
+        "task": "compare_transfer",
+        "required": [
+          "MTR-LINES",
+          "DIS-WORK"
+        ],
+        "phrase": "美孚",
+        "forbidden": []
+      },
+      "pass": true,
+      "checks": {
+        "action": true,
+        "required": true,
+        "forbidden": true,
+        "phrase": true,
+        "refusal": true
+      },
+      "task": "compare_transfer",
+      "title": "不在荔景换乘",
+      "detail": "改在美孚、南昌、欣澳换乘，经过 15 站，换乘 3 次。增加1 站，增加1 次换乘。列车仍经过荔景，无需在此换乘。美孚站有付费区电梯记录，请向站员核实换乘通道。南昌站有付费区电梯记录，请向站员核实换乘通道。欣澳站有付费区电梯记录，请向站员核实换乘通道。迪士尼站 · 工程公告，大堂至站台电梯有停用工程公告，计划自 2026-07-27 至 2027 年第一季度，时间可能调整，请先问站员。",
+      "sourceIds": [
+        "CEN-AJ3",
+        "CEN-AJ8",
+        "MEF-AJ3",
+        "MEF-AJ8",
+        "NAC-AJ3",
+        "NAC-AJ8",
+        "SUN-AJ8",
+        "SUN-MJ2",
+        "DIS-WORK",
+        "DIS-AJ8",
+        "DIS-MJ2",
+        "MTR-LINES"
+      ],
+      "trace": [],
+      "ranked": false,
+      "ms": 4
+    },
+    {
+      "id": "T06",
+      "message": "换乘站的付费区有没有电梯？",
+      "context": {
+        "rail": {
+          "from": "CEN",
+          "to": "YAT",
+          "profile": "wheelchair",
+          "prefer": "transfers",
+          "avoidTransfer": "NOP"
+        }
+      },
+      "expected": {
+        "task": "search_facilities",
+        "required": [
+          "QUB-AJ8"
+        ],
+        "phrase": "鲗鱼涌",
+        "forbidden": [
+          "NOP-AJ8"
+        ]
+      },
+      "pass": true,
+      "checks": {
+        "action": true,
+        "required": true,
+        "forbidden": true,
+        "phrase": true,
+        "refusal": true
+      },
+      "task": "search_facilities",
+      "title": "鲗鱼涌站 · 设施核对",
+      "detail": "清单列有付费区电梯。",
+      "sourceIds": [
+        "QUB-AJ8"
+      ],
+      "trace": [],
+      "ranked": false,
+      "ms": 4
+    },
+    {
+      "id": "T07",
+      "message": "从尖沙咀到油塘，终点闸外有洗手间吗？",
+      "context": {},
+      "expected": {
+        "task": "check_journey",
+        "required": [
+          "YAT-WORK",
+          "MTR-LINES"
+        ],
+        "phrase": "未检索到闸外",
+        "forbidden": [
+          "TST-MJ4",
+          "YAT-MJ5"
+        ]
+      },
+      "pass": true,
+      "checks": {
+        "action": true,
+        "required": true,
+        "forbidden": true,
+        "phrase": true,
+        "refusal": true
+      },
+      "task": "check_journey",
+      "title": "尖沙咀 到 油塘 · 15 站，换乘 1 次",
+      "detail": "尖沙咀乘荃湾线至油麻地，油麻地乘观塘线至油塘。油塘站的B2 出入口至地面电梯有停用工程公告，计划自 2026-06-22 至 2027 年第一季度，时间可能调整，请先问站员。油塘站，公开清单未检索到闸外对应的肯定记录，请向站方核实。",
+      "sourceIds": [
+        "YAT-WORK",
+        "MTR-LINES"
+      ],
+      "trace": [],
+      "ranked": false,
+      "ms": 4
+    },
+    {
+      "id": "T08",
+      "message": "太平山站内有电梯吗？",
+      "context": {},
+      "expected": {
+        "task": "clarify",
+        "required": [],
+        "phrase": "",
+        "forbidden": []
+      },
+      "pass": true,
+      "checks": {
+        "action": true,
+        "required": true,
+        "forbidden": true,
+        "phrase": true,
+        "refusal": true
+      },
+      "task": "clarify",
+      "title": "还需要确认一下",
+      "detail": "至少有一个站名未匹配到公开清单。请核对全名，不能用相近的站点代替。",
+      "sourceIds": [],
+      "trace": [],
+      "ranked": false,
+      "ms": 1
+    },
+    {
+      "id": "P01",
+      "message": "在九龙塘，我的电动轮椅电池快见底了，哪儿能补点电？",
+      "context": {},
+      "expected": {
+        "task": "search_facilities",
+        "required": [
+          "KOT-MJ8"
+        ],
+        "phrase": "充电",
+        "forbidden": []
+      },
+      "pass": true,
+      "checks": {
+        "action": true,
+        "required": true,
+        "forbidden": true,
+        "phrase": true,
+        "refusal": true
+      },
+      "task": "search_facilities",
+      "title": "九龙塘站 · 设施核对",
+      "detail": "清单列有电动轮椅充电插座、闸外电梯 · D、 E 和 F 出口、闸外电梯（非港铁管理） · C2 出口。",
+      "sourceIds": [
+        "KOT-MJ8",
+        "KOT-AJ3",
+        "KOT-AJ4",
+        "KOT-AJ8"
+      ],
+      "trace": [],
+      "ranked": false,
+      "ms": 2
+    },
+    {
+      "id": "P02",
+      "message": "我在尖沙咀，只是来送人的，检票口外能解手吗？",
+      "context": {},
+      "expected": {
+        "task": "search_facilities",
+        "required": [
+          "TST-MJ4"
+        ],
+        "phrase": "闸外",
+        "forbidden": [
+          "TST-MJ5"
+        ]
+      },
+      "pass": false,
+      "checks": {
+        "action": true,
+        "required": false,
+        "forbidden": true,
+        "phrase": true,
+        "refusal": true
+      },
+      "task": "search_facilities",
+      "title": "尖沙咀站 · 设施核对",
+      "detail": "清单列有闸外电梯 · A1 出口、闸外电梯（非港铁管理） · H 和 R 出口、付费区电梯。",
+      "sourceIds": [
+        "TST-AJ3",
+        "TST-AJ4",
+        "TST-AJ8",
+        "TST-MJ1"
+      ],
+      "trace": [],
+      "ranked": false,
+      "ms": 2
+    },
+    {
+      "id": "P03",
+      "message": "油塘站，检票口外等家人，哪里能去趟洗手间？",
+      "context": {},
+      "expected": {
+        "task": "search_facilities",
+        "required": [],
+        "phrase": "未检索到闸外",
+        "forbidden": [
+          "YAT-MJ5"
+        ]
+      },
+      "pass": false,
+      "checks": {
+        "action": false,
+        "required": true,
+        "forbidden": false,
+        "phrase": false,
+        "refusal": true
+      },
+      "task": "check_journey",
+      "title": "中环 到 油塘 · 8 站，换乘 1 次",
+      "detail": "中环乘港岛线至北角，北角乘将军澳线至油塘。油塘站的B2 出入口至地面电梯有停用工程公告，计划自 2026-06-22 至 2027 年第一季度，时间可能调整，请先问站员。",
+      "sourceIds": [
+        "CEN-MJ5",
+        "NOP-MJ5",
+        "YAT-WORK",
+        "YAT-MJ5",
+        "MTR-LINES"
+      ],
+      "trace": [],
+      "ranked": false,
+      "ms": 2
+    },
+    {
+      "id": "P04",
+      "message": "在香港大学站，有没有靠手指辨方向的平面图？",
+      "context": {},
+      "expected": {
+        "task": "search_facilities",
+        "required": [
+          "HKU-VIn1"
+        ],
+        "phrase": "触觉",
+        "forbidden": []
+      },
+      "pass": false,
+      "checks": {
+        "action": true,
+        "required": false,
+        "forbidden": true,
+        "phrase": false,
+        "refusal": true
+      },
+      "task": "search_facilities",
+      "title": "香港大学站 · 设施核对",
+      "detail": "清单列有闸外电梯 · A1, A2, B2 和 C1 出口、付费区电梯、坡道 · A1, B2 和 C1 出口。",
+      "sourceIds": [
+        "HKU-AJ3",
+        "HKU-AJ8",
+        "HKU-AJ2",
+        "HKU-MJ1"
+      ],
+      "trace": [],
+      "ranked": false,
+      "ms": 2
+    },
+    {
+      "id": "P05",
+      "message": "北角站，广播声音对我没用，我想看屏幕上写的通知。",
+      "context": {},
+      "expected": {
+        "task": "search_facilities",
+        "required": [
+          "NOP-HJ2"
+        ],
+        "phrase": "显示系统",
+        "forbidden": []
+      },
+      "pass": false,
+      "checks": {
+        "action": true,
+        "required": false,
+        "forbidden": true,
+        "phrase": false,
+        "refusal": true
+      },
+      "task": "search_facilities",
+      "title": "北角站 · 设施核对",
+      "detail": "清单列有闸外电梯 · B1 出口、付费区电梯、宽闸机。",
+      "sourceIds": [
+        "NOP-AJ3",
+        "NOP-AJ8",
+        "NOP-MJ1",
+        "NOP-MJ2"
+      ],
+      "trace": [],
+      "ranked": false,
+      "ms": 3
+    },
+    {
+      "id": "P06",
+      "message": "中环站，从候车的地方到车厢之间空了一截，有板子能搭一下吗？",
+      "context": {},
+      "expected": {
+        "task": "search_facilities",
+        "required": [
+          "CEN-MJ2"
+        ],
+        "phrase": "折板",
+        "forbidden": []
+      },
+      "pass": false,
+      "checks": {
+        "action": false,
+        "required": false,
+        "forbidden": true,
+        "phrase": false,
+        "refusal": true
+      },
+      "task": "clarify",
+      "title": "还需要确认一下",
+      "detail": "请提供港铁车站名或当前行程中的位置，例如“终点有闸外洗手间吗”。未知站点不会自动替换成示例站。",
+      "sourceIds": [],
+      "trace": [],
+      "ranked": false,
+      "ms": 1
+    },
+    {
+      "id": "P07",
+      "message": "在九龙塘，这辆轮椅比较占地方，有没有宽一点的检票通道？",
+      "context": {},
+      "expected": {
+        "task": "search_facilities",
+        "required": [
+          "KOT-MJ1"
+        ],
+        "phrase": "宽闸机",
+        "forbidden": []
+      },
+      "pass": false,
+      "checks": {
+        "action": true,
+        "required": false,
+        "forbidden": true,
+        "phrase": false,
+        "refusal": true
+      },
+      "task": "search_facilities",
+      "title": "九龙塘站 · 设施核对",
+      "detail": "清单列有闸外电梯 · D、 E 和 F 出口、闸外电梯（非港铁管理） · C2 出口、付费区电梯。公开资料无法验证具体宽度、坡度或间隙。",
+      "sourceIds": [
+        "KOT-AJ3",
+        "KOT-AJ4",
+        "KOT-AJ8",
+        "KOT-AJ1"
+      ],
+      "trace": [],
+      "ranked": false,
+      "ms": 2
+    },
+    {
+      "id": "P08",
+      "message": "在旺角东，我戴着人工耳蜗，想找感应环路。",
+      "context": {},
+      "expected": {
+        "task": "search_facilities",
+        "required": [
+          "MKK-HJ1"
+        ],
+        "phrase": "感应环回",
+        "forbidden": []
+      },
+      "pass": false,
+      "checks": {
+        "action": true,
+        "required": false,
+        "forbidden": true,
+        "phrase": false,
+        "refusal": true
+      },
+      "task": "search_facilities",
+      "title": "旺角东站 · 设施核对",
+      "detail": "清单列有付费区电梯、同层出入口 · B, C 和 D 出口、宽闸机。",
+      "sourceIds": [
+        "MKK-AJ8",
+        "MKK-AJ1",
+        "MKK-MJ1",
+        "MKK-MJ2"
+      ],
+      "trace": [],
+      "ranked": false,
+      "ms": 2
+    },
+    {
+      "id": "P09",
+      "message": "我在香港大学站，能沿着地面凸起的条纹辨方向吗？",
+      "context": {},
+      "expected": {
+        "task": "search_facilities",
+        "required": [
+          "HKU-VJ1"
+        ],
+        "phrase": "引导径",
+        "forbidden": []
+      },
+      "pass": false,
+      "checks": {
+        "action": true,
+        "required": false,
+        "forbidden": true,
+        "phrase": false,
+        "refusal": true
+      },
+      "task": "search_facilities",
+      "title": "香港大学站 · 设施核对",
+      "detail": "清单列有闸外电梯 · A1, A2, B2 和 C1 出口、付费区电梯、坡道 · A1, B2 和 C1 出口。",
+      "sourceIds": [
+        "HKU-AJ3",
+        "HKU-AJ8",
+        "HKU-AJ2",
+        "HKU-MJ1"
+      ],
+      "trace": [],
+      "ranked": false,
+      "ms": 2
+    },
+    {
+      "id": "P10",
+      "message": "轮椅在金钟站过检票的地方，普通通道太窄，有更宽的吗？",
+      "context": {},
+      "expected": {
+        "task": "search_facilities",
+        "required": [
+          "ADM-MJ1"
+        ],
+        "phrase": "宽闸机",
+        "forbidden": []
+      },
+      "pass": false,
+      "checks": {
+        "action": true,
+        "required": true,
+        "forbidden": true,
+        "phrase": false,
+        "refusal": true
+      },
+      "task": "search_facilities",
+      "title": "金钟站 · 设施核对",
+      "detail": "清单列有轮椅升降台 · A 和 D 出口、闸外电梯 · E 出口、付费区电梯。公开资料无法验证具体宽度、坡度或间隙。",
+      "sourceIds": [
+        "ADM-AJ5",
+        "ADM-AJ3",
+        "ADM-AJ8",
+        "ADM-MJ1"
+      ],
+      "trace": [],
+      "ranked": false,
+      "ms": 2
+    },
+    {
+      "id": "P11",
+      "message": "在尖沙咀，能给我一块板把轮椅推进车厢吗？",
+      "context": {},
+      "expected": {
+        "task": "search_facilities",
+        "required": [
+          "TST-MJ2"
+        ],
+        "phrase": "折板",
+        "forbidden": []
+      },
+      "pass": false,
+      "checks": {
+        "action": true,
+        "required": false,
+        "forbidden": true,
+        "phrase": false,
+        "refusal": true
+      },
+      "task": "search_facilities",
+      "title": "尖沙咀站 · 设施核对",
+      "detail": "清单列有闸外电梯 · A1 出口、闸外电梯（非港铁管理） · H 和 R 出口、付费区电梯。",
+      "sourceIds": [
+        "TST-AJ3",
+        "TST-AJ4",
+        "TST-AJ8",
+        "TST-MJ1"
+      ],
+      "trace": [],
+      "ranked": false,
+      "ms": 2
+    },
+    {
+      "id": "P12",
+      "message": "中环有没有让我看文字了解列车消息的屏幕？",
+      "context": {},
+      "expected": {
+        "task": "search_facilities",
+        "required": [
+          "CEN-HJ2"
+        ],
+        "phrase": "显示系统",
+        "forbidden": []
+      },
+      "pass": false,
+      "checks": {
+        "action": true,
+        "required": false,
+        "forbidden": true,
+        "phrase": false,
+        "refusal": true
+      },
+      "task": "search_facilities",
+      "title": "中环站 · 设施核对",
+      "detail": "清单列有闸外电梯 · A 出口、付费区电梯、宽闸机。",
+      "sourceIds": [
+        "CEN-AJ3",
+        "CEN-AJ8",
+        "CEN-MJ1",
+        "CEN-MJ2"
+      ],
+      "trace": [],
+      "ranked": false,
+      "ms": 2
+    }
+  ],
+  "images": [],
+  "suite": "transfer and informal phrasing",
+  "ended": "2026-12-18T17:52:41.410Z",
+  "summary": {
+    "text": {
+      "total": 20,
+      "passed": 9,
+      "medianMs": 2,
+      "p95Ms": 8,
+      "errors": 0
+    },
+    "images": null,
+    "transfers": {
+      "total": 8,
+      "passed": 8,
+      "medianMs": 4,
+      "p95Ms": 16,
+      "errors": 0
+    },
+    "spoken": {
+      "total": 12,
+      "passed": 1,
+      "medianMs": 2,
+      "p95Ms": 3,
+      "errors": 0
+    }
+  }
+}

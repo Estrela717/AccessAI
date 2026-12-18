@@ -42,10 +42,11 @@ function runTests() {
   };
   const rail = diagnostic('ordinary');
   const street = diagnostic('streetCases');
+  const facilities = diagnostic('facilityQueries');
   assert.equal(rail.cases, rail.none + rail.alternatives);
   assert.ok(rail.passThrough <= rail.alternatives);
   assert.ok(street.streetCases > 0);
-  return {tested, passed:count('pass'), ...rail, ...street};
+  return {tested, passed:count('pass'), ...rail, ...street,...facilities};
 }
 function stats(rows) {
   if (!rows.length) return null;
@@ -57,12 +58,31 @@ function stats(rows) {
     errors:rows.filter(r=>r.error).length
   };
 }
-function checkRun(name, current) {
+// Keep earlier model measurements tied to the source used for recording.
+// Two source files were subsequently revised. The full Git repository lets
+// us read the exact original bytes. ZIP-only copies verify the stored digests.
+const recordedRevision = '1bb7e673e09dea602bcc18c48057925e8740de22';
+const original = read('docs/national/evidence/retrieval-before.json');
+const originalFiles = new Set(['src/core/guide.ts','src/core/transit.ts']);
+function referenceDigests() {
+  let checked = 0;
+  for (const key of originalFiles) {
+    const r = spawnSync('git',['cat-file','blob',recordedRevision+':'+key],{cwd:root,windowsHide:true});
+    if(r.status === 0) {
+      assert.equal(sha(r.stdout),original.hashes[key],key);
+      checked++;
+    }
+  }
+  return checked;
+}
+function checkRun(name, revision) {
   const file = 'docs/national/evidence/' + name + '.json';
   const d = read(file);
   // Historical failures belong to their original source revision, never to the new one.
-  if (current) for (const [rel, digest] of Object.entries(d.evidenceHashes)) {
-    assert.equal(sha(fixedSource(rel)), digest, name + ' source snapshot mismatch: ' + rel);
+  if (revision) for (const [rel, digest] of Object.entries(d.evidenceHashes)) {
+    const wanted = revision===recordedRevision && originalFiles.has(rel)
+      ? original.hashes[rel] : sha(fixedSource(rel));
+    assert.equal(wanted, digest, name + ' source snapshot mismatch: ' + rel);
   }
   assert.equal(new Set(d.text.map(t=>t.id)).size, d.text.length);
   for (const r of d.text) {
@@ -95,7 +115,7 @@ function checkRun(name, current) {
     assert.equal(d.summary.ranked, d.text.filter(t=>t.ranked).length, name);
     assert.equal(d.summary.rerankFallbacks, d.text.filter(t=>t.trace?.some(s=>s.status==='fallback')).length, name);
   }
-  return {fileHash:sha(fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n')),current,
+  return {fileHash:sha(fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n')),revision:revision||'historical',
     text:d.summary.text, images:d.summary.images, direct:d.summary.directToolMatches,
     failed:d.text.filter(r=>!r.pass).map(r=>r.id)};
 }
@@ -157,7 +177,14 @@ function main() {
   assert.equal(unit.ordinary, data.stations**2*2);
   const runs = {};
   for (const id of ['initial-live','second-live','zone-retest','study-local','study-live','local']) runs[id]=checkRun(id,false);
-  for (const id of ['final-live','final-local','study-tuned-local','study-tuned-live','study-t01-retry']) runs[id]=checkRun(id,true);
+  for (const id of ['final-live','final-local','study-tuned-local','study-tuned-live','study-t01-retry']) runs[id]=checkRun(id,recordedRevision);
+  for (const id of ['release-local','release-study-local']) runs[id]=checkRun(id,'current');
+  const comparison = read('docs/national/evidence/retrieval-release.json');
+  require('../tests/retrieval-comparison.cjs').audit(comparison);
+  const historicalFiles = referenceDigests();
+  const retrieval = {historicalFiles,results:comparison.results};
+  assert.equal(unit.facilityQueries * comparison.profiles.length,comparison.results.all.catalogue.queries);
+  assert.equal(unit.listed * comparison.profiles.length,comparison.results.all.catalogue.positives);
   assert.deepEqual(runs['second-live'].failed,['F11']);
   assert.deepEqual(runs['study-tuned-live'].failed,['T01']);
   assert.equal(runs['study-t01-retry'].text.passed,1);
@@ -166,10 +193,12 @@ function main() {
   if (save) {
     fs.mkdirSync('artifacts/national',{recursive:true});
     fs.writeFileSync('artifacts/national/verification.json',
-      JSON.stringify({node:process.version,unit,data,runs,browser,video},null,2)+'\n');
+      JSON.stringify({node:process.version,unit,data,runs,retrieval,browser,video},null,2)+'\n');
   }
   console.log('PASS · offline unit tests and graph comparisons',unit);
   console.log('PASS · source CSVs, generated examples and recorded scores',data);
+  console.log('PASS · current retrieval and published comparison. Historical Git blobs verified:',historicalFiles,'of 2');
+  if(historicalFiles<2)console.log('Source-only checkout: prior revision files checked by recorded digest only. Use full history to compare original bytes.');
   console.log('PASS · archived UI checks and build hashes',browser);
   console.log('PASS · subtitles' + (videoPath?' and MP4 SHA-256':' (MP4 not supplied; use --video=PATH to verify bytes)'));
   console.log('No online calls. Recorded evaluations retain failures, including the separate T01 retry.');

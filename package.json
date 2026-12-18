@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test:browser": "node tests/national-browser.cjs",
     "test:performance": "node tests/national-performance.cjs",
+    "test:retrieval": "node tests/retrieval-comparison.cjs",
     "evaluate": "node tests/national-eval.cjs --extra",
     "verify": "node scripts/verify-national.cjs",
     "report": "node docs/national/render-report.cjs",

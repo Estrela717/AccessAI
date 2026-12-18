@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-18T18:21:20.040Z",
+  "date": "2026-12-18T19:04:22.175Z",
   "browser": "Edg/159.0.4402.55",
   "node": "v24.11.0",
   "host": "127.0.0.1",
@@ -19,9 +19,9 @@
     },
     {
       "name": "app-v5.js",
-      "bytes": 395970,
-      "gzipBytes": 131730,
-      "sha256": "f82da756d73f36242e0ce4370b38e66fdd119e0075a3843320fbf214e09cf036"
+      "bytes": 397925,
+      "gzipBytes": 132720,
+      "sha256": "fbba3255a98998ddabd4b5b2d9e7d6271869230c5912bfa7b8ff1bf69c0f2dc5"
     },
     {
       "name": "app.webmanifest",
@@ -38,64 +38,64 @@
     {
       "name": "sw.js",
       "bytes": 1562,
-      "gzipBytes": 779,
-      "sha256": "6d6430d3694826828383e1e379916bc45db2fa314dd1c7fa443666fb5ad085ce"
+      "gzipBytes": 778,
+      "sha256": "ed58845613ba3db92478519bd55a8b508c9d478d82823b2af75f4a71b6687459"
     }
   ],
   "tests": [
     {
       "width": 1440,
       "height": 900,
-      "medianFCP": 120,
-      "medianRouteReady": 80,
+      "medianFCP": 112,
+      "medianRouteReady": 74,
       "runs": [
         {
-          "fcpMs": 256,
-          "routeReadyMs": 87,
-          "domMs": 72,
-          "loadedMs": 73,
-          "count": 3
-        },
-        {
-          "fcpMs": 116,
-          "routeReadyMs": 77,
-          "domMs": 61,
-          "loadedMs": 62,
-          "count": 3
-        },
-        {
-          "fcpMs": 116,
+          "fcpMs": 180,
           "routeReadyMs": 80,
-          "domMs": 63,
-          "loadedMs": 63,
-          "count": 3
-        },
-        {
-          "fcpMs": 120,
-          "routeReadyMs": 79,
-          "domMs": 62,
-          "loadedMs": 62,
-          "count": 3
-        },
-        {
-          "fcpMs": 112,
-          "routeReadyMs": 73,
-          "domMs": 61,
-          "loadedMs": 61,
-          "count": 3
-        },
-        {
-          "fcpMs": 120,
-          "routeReadyMs": 81,
           "domMs": 65,
           "loadedMs": 66,
           "count": 3
         },
         {
-          "fcpMs": 124,
+          "fcpMs": 112,
+          "routeReadyMs": 74,
+          "domMs": 59,
+          "loadedMs": 60,
+          "count": 3
+        },
+        {
+          "fcpMs": 112,
+          "routeReadyMs": 75,
+          "domMs": 59,
+          "loadedMs": 60,
+          "count": 3
+        },
+        {
+          "fcpMs": 112,
           "routeReadyMs": 81,
-          "domMs": 66,
-          "loadedMs": 66,
+          "domMs": 65,
+          "loadedMs": 65,
+          "count": 3
+        },
+        {
+          "fcpMs": 108,
+          "routeReadyMs": 71,
+          "domMs": 58,
+          "loadedMs": 59,
+          "count": 3
+        },
+        {
+          "fcpMs": 112,
+          "routeReadyMs": 73,
+          "domMs": 60,
+          "loadedMs": 60,
+          "count": 3
+        },
+        {
+          "fcpMs": 104,
+          "routeReadyMs": 71,
+          "domMs": 57,
+          "loadedMs": 58,
           "count": 3
         }
       ]
@@ -103,56 +103,56 @@
     {
       "width": 390,
       "height": 844,
-      "medianFCP": 112,
-      "medianRouteReady": 78,
+      "medianFCP": 104,
+      "medianRouteReady": 72,
       "runs": [
         {
-          "fcpMs": 112,
-          "routeReadyMs": 78,
-          "domMs": 62,
-          "loadedMs": 63,
+          "fcpMs": 104,
+          "routeReadyMs": 69,
+          "domMs": 57,
+          "loadedMs": 58,
           "count": 3
         },
         {
-          "fcpMs": 108,
-          "routeReadyMs": 77,
+          "fcpMs": 112,
+          "routeReadyMs": 78,
           "domMs": 64,
           "loadedMs": 65,
           "count": 3
         },
         {
-          "fcpMs": 112,
+          "fcpMs": 108,
           "routeReadyMs": 78,
-          "domMs": 62,
-          "loadedMs": 62,
+          "domMs": 64,
+          "loadedMs": 65,
           "count": 3
         },
         {
           "fcpMs": 108,
-          "routeReadyMs": 74,
+          "routeReadyMs": 73,
+          "domMs": 59,
+          "loadedMs": 59,
+          "count": 3
+        },
+        {
+          "fcpMs": 104,
+          "routeReadyMs": 72,
           "domMs": 58,
           "loadedMs": 59,
           "count": 3
         },
         {
-          "fcpMs": 108,
-          "routeReadyMs": 72,
+          "fcpMs": 100,
+          "routeReadyMs": 70,
+          "domMs": 56,
+          "loadedMs": 57,
+          "count": 3
+        },
+        {
+          "fcpMs": 104,
+          "routeReadyMs": 69,
           "domMs": 56,
           "loadedMs": 56,
-          "count": 3
-        },
-        {
-          "fcpMs": 112,
-          "routeReadyMs": 82,
-          "domMs": 67,
-          "loadedMs": 68,
-          "count": 3
-        },
-        {
-          "fcpMs": 224,
-          "routeReadyMs": 189,
-          "domMs": 173,
-          "loadedMs": 173,
           "count": 3
         }
       ]

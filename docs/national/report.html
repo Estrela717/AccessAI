@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AccessAI 无障碍出行助手 · 国赛技术报告</title>
+  <meta name="author" content="曲珈莹 · 云南大学">
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+<section class="sheet cover" id="p1">
+  <main>
+    <div class="row"><div class="brand"><img alt="" src="../../dist/assets/mark.svg"><span>Access<em>AI</em></span></div><span>国赛技术报告　 /　2026.12.19</span></div>
+    <h1>无障碍出行助手</h1>
+    <p class="intro">从“站里有电梯”，到“今天这趟车该怎么坐？”</p>
+    <figure><img src="screens/home.png" alt="行程预检页面显示港岛线与将军澳线，油塘站标有工程提示" class="art "></figure>
+    <p class="story">出发前，乘客可以核对沿途要用的设施，查看工程公告，比较换乘方案，再把仍需确认的细节写成一张给站员看的卡。遇到信息缺口时，系统会保留这个疑问。</p>
+    <div class="byline row">
+      <div><span>参赛单位</span><b>云南大学</b></div>
+      <div><span>团队名称</span><b>Estrela717</b></div>
+      <div><span>参赛成员</span><b>曲珈莹</b></div>
+      <div><span>参赛组别</span><b>A 组</b></div>
+    </div>
+    <div class="gapL">
+      <p><b>第九届传智杯 AI Web 网页开发挑战赛</b></p>
+      <p class="small">作品版本 5.0　·　港铁出行预检　 /　昆明乘车沟通　 /　云桥街区演练</p>
+    </div>
+  </main>
+  <footer class="foot"><span>云南大学　 /　Estrela717　 /　曲珈莹</span><b>01　/　17</b></footer>
+</section>
+<section class="sheet" id="p2">
+  <header class="top"><div class="brand"><img alt="" src="../../dist/assets/mark.svg"><span>Access<em>AI</em></span></div><span>国赛技术报告　 /　项目概述与需求分析</span></header>
+  <main>
+    <div class="eyebrow">01　乘客的任务</div>
+    <h2>一处设施不确定，整趟行程都要重新考虑</h2>
+    <p class="lead">假设一位乘客坐轮椅从中环去油塘。查到站里有电梯之后，她还要知道电梯在哪个出口、工程影响哪一部，以及不便换乘时可以找谁帮忙。</p>
+    <div class="grid3"><div class="kpi"><b>95</b><span>纳入预检的港铁车站</span></div><div class="kpi"><b>36</b><span>公开清单中的设施类别</span></div><div class="kpi"><b>1,996</b><span>站点与设施的肯定记录</span></div></div>
+    <h3>按乘客要做的决定组织信息</h3>
+    <table class="">
+      <thead><tr><th scope="col" style="width:17%">需求场景</th><th scope="col" style="width:34%">乘客要解决的问题</th><th scope="col" style="width:49%">产品怎样回应</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">轮椅出行</th><td>电梯是否连到地面？能否带轮椅上车？</td><td>按出入口和楼层查设施，提示工程范围，生成渡板与接应请求。</td></tr>
+        <tr><th scope="row">视力辅助</th><td>从闸口到站台如何辨路？</td><td>优先列出引导径、触觉图与发声提示，提供文字步骤和朗读。</td></tr>
+        <tr><th scope="row">听力辅助</th><td>听不到广播，如何确认方向？</td><td>优先查乘客信息屏、闪灯和书写交流设施，给出文字求助卡。</td></tr>
+        <tr><th scope="row">受阻处理</th><td>原换乘站不方便，如何少走弯路？</td><td>保持原起终点重新计算，分别说明换乘、经停和无解情况。</td></tr>
+      </tbody>
+    </table>
+    <h3>为三种数据条件设计不同功能</h3>
+    <p>港铁有可下载的站序和设施表，可以对照工程公告。昆明部分使用已公开的协助渠道，帮助乘客把站点、时间和需求说清楚。涉及宽度、坡道和施工的路线计算放在虚构街区，方便重复试验。</p>
+    <aside class="call good"><h3><b>从省赛到国赛</b></h3><p>本人原有的 AccessAI 项目获本届省赛三等奖。国赛版保留受阻处理的思路，重写 React 前端，增加运营资料检索、换乘比较、告示识别、昆明沟通卡与可复查的评测。作品由曲珈莹独立参赛，无指导教师。</p></aside>
+    <p class="note">本页是基于出行任务的需求分析。案例为设计情境，尚未开展真实乘客访谈或车站实地试验。</p>
+  </main>
+  <footer class="foot"><span>数据范围见第 17 页　 /　省赛版本保存在仓库 main 分支</span><b>02　/　17</b></footer>
+</section>
+<section class="sheet" id="p3">
+  <header class="top"><div class="brand"><img alt="" src="../../dist/assets/mark.svg"><span>Access<em>AI</em></span></div><span>国赛技术报告　 /　核心功能</span></header>
+  <main>
+    <div class="eyebrow">02　港铁行程预检</div>
+    <h2>同一段对话，逐步核对这趟行程</h2>
+    <p class="lead">选中“中环站 → 油塘站”，保留“轮椅出行”和“少换乘”。预检结果为经过 8 个区间、换乘 1 次。下列三问可以在出行助手中连续输入。</p>
+    <div class="split center">
+      <div><ol class="steps"><li><b>“B2 电梯现在能用吗？”</b><p>油塘站设施清单列有 B2，工程页同时列出停用计划。打开记录核对设备、出处和日期，再询问站员当天情况。</p></li><li><b>“终点有不必买票就能到的洗手间吗？”</b><p>沿用油塘站，只检索闸外区域。公开清单没有对应肯定记录，助手保留这个疑问。</p></li><li><b>“如果不方便在北角换乘呢？”</b><p>比较在鲗鱼涌换乘的方案。列车仍经北角。确认后才更新地图、步骤和给站员的求助卡。</p></li></ol></div>
+     <figure><img src="screens/works.png" alt="油塘站设施与 B2 电梯工程公告" class="art " style="height:370px"><figcaption><b>图 1</b> 工程提示与电梯清单同屏。</figcaption></figure>
+    </div>
+    <h3>把需要核实的两件事交给站员</h3>
+    <p class="summary">“请问油塘 B2 的电梯今天有开放吗？如果停用，我可以从哪个无台阶出口离站？我想在鲗鱼涌换乘，能否协助我上下车？”</p>
+    <p class="note">以上为沟通示例。A1 在清单中属于其他机构管理的电梯，开放时间及可达性均需核实。卡片可以朗读、复制或打印，复制后可按实际情况修改。</p>
+    <aside class="call "><h3><b>跟着视频操作</b></h3><p>00:27 选择行程　　00:55 查设施和工程　　01:25 查看模型调用<br>01:57 追问闸外设施　　02:26 比较换乘　　02:56 出示求助卡</p></aside>
+  </main>
+  <footer class="foot"><span>实录索引　 /　docs/national/video/AccessAI.srt</span><b>03　/　17</b></footer>
+</section>
+<section class="sheet" id="p4">
+  <header class="top"><div class="brand"><img alt="" src="../../dist/assets/mark.svg"><span>Access<em>AI</em></span></div><span>国赛技术报告　 /　系统架构设计</span></header>
+  <main>
+    <div class="eyebrow">03　从页面到数据</div>
+    <h2>同一套计算逻辑，支持联网和离线使用</h2>
+    <p class="lead">前端和本机服务都从同一套 TypeScript 源码构建。乘客可以直接在浏览器里查询。启用模型后，服务端在执行工具前重新检查用户条件。</p>
+    <div class="stack">
+     <div class="layer"><b>交互层</b><span>React 19 · 站点选择、SVG 线路示意、文字步骤、沟通卡、对话与照片</span></div>
+     <div class="via">↓　传入起终点、偏好、当前关注站、净宽和封闭条件</div>
+     <div class="layer hot"><b>模型接入层</b><span>Node.js · 仅在本机启用。调用通义千问，校验工具参数，返回阶段事件和结果，接收取消请求。</span></div>
+     <div class="via">↓　通过校验的工具与语义提示　 /　离线时由前端直接进入下一层</div>
+     <div class="layer"><b>共享计算层</b><span>查询站点、筛选设施、求解线路和街区路径，生成含依据与限制的回答。用户确认后才应用新的路线。</span></div>
+     <div class="via">↓　按车站编号、设施代码、公告范围和演练路段查找</div>
+     <div class="layer"><b>资料层</b><span>三份港铁 CSV → 站点索引　·　两条工程资料　·　昆明服务资料<br>云桥演练路网独立存放，不能与真实车站拼接。</span></div>
+    </div>
+    <h3>一次构建得到两个运行入口</h3>
+    <table class="tight">
+      <thead><tr><th scope="col" style="width:18%">构建目标</th><th scope="col" style="width:29%">代码位置</th><th scope="col" style="width:53%">负责的工作</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">浏览器</th><td><code>src/main.tsx</code></td><td>管理视图和用户选择，调用浏览器端计算模块或本机接口。</td></tr>
+        <tr><th scope="row">本机服务</th><td><code>server.cjs</code></td><td>提供静态资源、模型接口和流式进度。密钥仅由服务端读取。</td></tr>
+        <tr><th scope="row">共享内核</th><td><code>src/core/</code></td><td>通过 esbuild 分别打包给浏览器和 Node.js，覆盖相同数据与规则。</td></tr>
+      </tbody>
+    </table>
+    <p class="note">工程入口　<a href="https://github.com/Estrela717/AccessAI/blob/national-2026/scripts/build.cjs">双端构建</a>　·　<a href="https://github.com/Estrela717/AccessAI/blob/national-2026/src/view/cloud.ts">浏览器通信</a>　·　<a href="https://github.com/Estrela717/AccessAI/blob/national-2026/lib/journey.cjs">请求编排</a>　·　<a href="https://github.com/Estrela717/AccessAI/blob/national-2026/scripts/prepare-transit.py">离线建索引</a></p>
+  </main>
+  <footer class="foot"><span>技术栈　 /　React 19　·　TypeScript 5.9　·　Node.js　·　esbuild</span><b>04　/　17</b></footer>
+</section>
+<section class="sheet" id="p5">
+  <header class="top"><div class="brand"><img alt="" src="../../dist/assets/mark.svg"><span>Access<em>AI</em></span></div><span>国赛技术报告　 /　AI 技术方案</span></header>
+  <main>
+    <div class="eyebrow">04　模型选型与工具调用</div>
+    <h2>把模型的决策限制在六个动作里</h2>
+    <p class="lead">中文问句常常省略站名和前提。选用支持函数调用的 qwen-plus 提取意图、需求和票务区域。照片需要同时理解文字与设施，单独选用 qwen3.6-flash，方便独立停用。</p>
+    <table class="tight">
+      <thead><tr><th scope="col" style="width:31%">Function Calling 工具</th><th scope="col" style="width:28%">使用场景</th><th scope="col" style="width:41%">计算或交付结果</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>check_journey</code></th><td>从中环去油塘</td><td>分段、换乘及工程提示</td></tr>
+        <tr><th scope="row"><code>search_facilities</code></th><td>终点闸外有洗手间吗</td><td>指定站和区域的检索结果</td></tr>
+        <tr><th scope="row"><code>compare_transfer</code></th><td>北角不方便换乘</td><td>保持站点和偏好，重算换乘</td></tr>
+        <tr><th scope="row"><code>compare_detour</code></th><td>演练中 E4 停运</td><td>给出距离差或说明无可行路径</td></tr>
+        <tr><th scope="row"><code>prepare_assistance</code></th><td>需要渡板或文字协助</td><td>生成沟通文字或昆明联系指引</td></tr>
+        <tr><th scope="row"><code>clarify</code></th><td>站名未知或场景冲突</td><td>指出需要补充的条件，保留原行程</td></tr>
+      </tbody>
+    </table>
+    <h3>从一句话到可操作结果</h3>
+    <ol class="steps"><li><b>第一次调用负责选工具</b><p>服务端把当前行程和问题拆开传入，要求只选一个工具。参数只接受枚举值，设施主题最多三个。通义千问使用非思考模式，温度设为 0，输出上限为 450 个 token。</p></li><li><b>程序核对约束并执行</b><p>核对真实站名与演练位置、出入口、闸区、净宽和封闭状态。规则纠正了模型选择时，调用记录会同时保留最初动作和纠正步骤。</p></li><li><b>有候选证据时再核对排序</b><p>把工具结果返回模型，要求它从现有记录中选取 1 至 4 个编号和一个追问类别。校验失败则保留本地排序。具体站名、电话、距离和链接由程序填入。</p></li></ol>
+    <aside class="call good"><h3><b>用户可以检查这一步做了什么</b></h3><p>界面通过 SSE 显示识别、调用、证据核验与生成阶段。展开依据即可查看记录编号与来源。需要改变当前行程时，用户仍可取消。</p></aside>
+  </main>
+  <footer class="foot"><span>模型接口　 /　OpenAI 兼容 Chat Completions　·　Function Calling</span><b>05　/　17</b></footer>
+</section>
+<section class="sheet" id="p6">
+  <header class="top"><div class="brand"><img alt="" src="../../dist/assets/mark.svg"><span>Access<em>AI</em></span></div><span>国赛技术报告　 /　AI 技术方案</span></header>
+  <main>
+    <div class="eyebrow">05　检索增强生成（RAG）</div>
+    <h2>“闸外”是条件，不能被相似度覆盖</h2>
+    <p class="lead">问“终点有没有不必买票就能到的洗手间”时，即使同站的已付费区记录非常相似，也不能把它当作可以在闸外使用的证据。</p>
+    <h3>先理解需求，再按硬条件找记录</h3>
+    <ol class="steps"><li><b>识别设施类别</b><p>明确用词优先。遇到“电池快没电”“笔谈”等表达，用设施名和同义描述建立的 36 类目录查找候选。目录匹配不清时，才参考模型提示或出行偏好。</p></li><li><b>对口语进行轻量检索</b><p>按相邻两个汉字切分词项，去掉常见位置词，使用 BM25 排序。参数 k<sub>1</sub> = 1.2，b = 0.75。首项至少得 1.75 分，且至少是其他主题最高分的 1.2 倍，才自动采用该主题。</p></li><li><b>过滤后生成有边界的答复</b><p>按站点、票务区和具体出口过滤，保留来源中的肯定记录。若没有符合条件的记录，给出查阅入口和向站员核实的问题。关联设备工程提示始终优先展示。</p></li></ol>
+    <h3>同一句话换个终点，结论也会改变</h3>
+    <table class="">
+      <thead><tr><th scope="col" style="width:15%">终点</th><th scope="col" style="width:36%">可核对的记录</th><th scope="col" style="width:49%">给乘客的结果</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">油塘</th><td><code>YAT-MJ5</code> 属于已付费区，<br>不满足“闸外”。</td><td>提示闸外记录未检索到。链接指向车站清单，不能据此推断车站没有洗手间。</td></tr>
+        <tr><th scope="row">尖沙咀</th><td><code>TST-MJ4</code> 对应闸外区域。</td><td>列出闸外无障碍洗手间。开放状态与具体动线仍由站方确认。</td></tr>
+      </tbody>
+    </table>
+    <aside class="call alert"><h3><b>一次失败改变了检索规则</b></h3><p>新增测试 F11 曾错误引用油塘的付费区记录。修正后，“不必买票”被解析为闸外限制，付费区记录在重排前即被排除。回归测试同时检查应出现的提示与不应出现的编号。</p></aside>
+    <p class="note">检索代码　<a href="https://github.com/Estrela717/AccessAI/blob/national-2026/src/core/retrieval.ts">设施目录</a>　·　<a href="https://github.com/Estrela717/AccessAI/blob/national-2026/src/core/guide.ts">站点和区域过滤</a>　·　<a href="https://github.com/Estrela717/AccessAI/blob/national-2026/tests/transfer.test.cjs">交换起终点的对照测试</a></p>
+  </main>
+  <footer class="foot"><span>测试用例　 /　F11　·　视频 01:57</span><b>06　/　17</b></footer>
+</section>
+<section class="sheet" id="p7">
+  <header class="top"><div class="brand"><img alt="" src="../../dist/assets/mark.svg"><span>Access<em>AI</em></span></div><span>国赛技术报告　 /　核心功能</span></header>
+  <main>
+    <div class="eyebrow">06　换乘备选</div>
+    <h2>不在北角换乘，列车仍然可以经过北角</h2>
+    <p class="lead">乘客只想换一个站转车时，删除整个车站会错误排除可用路径。AccessAI 分别处理“换乘受阻”和“整站不通”，并把限制写进求助卡。</p>
+    <div class="way">
+      <div class="track"><span>原方案</span><b>中环</b><i></i><b class="blue">北角</b><i></i><b>油塘</b></div>
+      <div class="track"><span>备选</span><b>中环</b><i></i><b class="teal">鲗鱼涌</b><i></i><b>油塘</b></div>
+      <p class="note">两条方案均为 8 个区间、1 次换乘。蓝线为港岛线，紫线为将军澳线。图中只画上车、换乘和下车站。</p>
+    </div>
+    <div class="split center gap">
+      <div>
+        <h3>如何只禁用一次换乘</h3>
+        <p>以“车站、当前行车路径”为状态，在双向站序图上运行 Dijkstra 算法。若当前站是指定受限站，拒绝切换行车路径，保留同一路径的经停边。</p>
+        <p>“少换乘”按每个区间 1 分、每次换乘额外 1,000 分计成本。“少经停”互换权重。该选择针对本项目的有限路网，不代表票价或实际耗时。</p>
+        <h3>找不到备选时</h3>
+        <p>从中环去迪士尼，若不能在欣澳换乘，现有站序不能给出备选。系统保留原行程，说明原因，请乘客先咨询站方。</p>
+      </div>
+      <figure><img src="screens/transfer.png" alt="比较换乘方案，提示经停北角、鲗鱼涌设施和油塘工程" class="art " style="height:411px"><figcaption><b>图 2</b> 先核对替代换乘点，再决定是否采用。</figcaption></figure>
+    </div>
+    <aside class="call alert"><h3><b>不能把“仍经过”理解成避开整站</b></h3><p>当前一次支持一个换乘限制。如果乘客要求整站绕开、完全不停靠或再增加限制，助手会先澄清。站内步行距离、转乘时间与电梯可达性须另行确认。</p></aside>
+  </main>
+  <footer class="foot"><span>算法　 /　src/core/transit.ts　·　视频 02:26</span><b>07　/　17</b></footer>
+</section>
+<section class="sheet" id="p8">
+  <header class="top"><div class="brand"><img alt="" src="../../dist/assets/mark.svg"><span>Access<em>AI</em></span></div><span>国赛技术报告　 /　多模态与路径计算</span></header>
+  <main>
+    <div class="eyebrow">07　云桥虚构街区</div>
+    <h2>看懂一张停用告示后，先让人确认</h2>
+    <p class="lead">在演练中模拟轮椅从云桥西侧前往星河商场。净宽下限设为 100 厘米。如果原路线上的 E4 电梯贴出了停用告示，应先核对这条信息，再计算其他走法。</p>
+    <div class="splitR center">
+      <figure><img src="screens/vision.png" alt="视觉模型读取 E4 电梯维修停用的模拟告示" class="art " style="height:325px"><figcaption><b>图 3</b> 项目自制告示，用于重复测试。</figcaption></figure>
+      <div>
+        <ol class="steps"><li><b>选择照片，确认是否发送</b><p>用户同意后才提交重编码的图片。模型只提取设施、状态和最多 60 字的相关原文。</p></li><li><b>核对停用证据</b><p>如果无法识别设施、存在否定词或停用与恢复信息冲突，结果降为“不确定”。</p></li><li><b>人工选择受阻项并确认</b><p>核对路段后更新演练状态，保留净宽和其他封闭条件。照片不能改写港铁设施资料。</p></li></ol>
+      </div>
+    </div>
+    <h3>同一个起终点，三种条件</h3>
+    <table class="tight">
+      <thead><tr><th scope="col" style="width:35%">演练条件</th><th scope="col" style="width:16%">可行距离</th><th scope="col" style="width:49%">计算结果</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">默认条件</th><td>560 米</td><td>经过 E4，最窄处 110 厘米。</td></tr>
+        <tr><th scope="row">E4 停用</th><td>890 米</td><td>经东侧坡道，最窄 140 厘米，多 330 米。</td></tr>
+        <tr><th scope="row">E4 与东侧坡道同时封闭</th><td>无可行路</td><td>保留净宽下限，解释原因，请求协助。</td></tr>
+      </tbody>
+    </table>
+    <aside class="call good"><h3><b>路径由程序求解</b></h3><p>路网含 15 个节点和 18 条边。先排除楼梯、未知净宽、低于下限的路段和已封闭路段。勾选避开坡道时再排除坡道。在剩余图上求最短距离。演练中途受阻可以从当前节点重算。</p></aside>
+    <p class="note">照片无法确认告示地点、时效或设备现状。以上为虚构路网示例，不能用于实地导航。</p>
+  </main>
+  <footer class="foot"><span>多模态实录　 /　03:51 设置条件　·　04:20 读取告示　·　04:53 同时受阻</span><b>08　/　17</b></footer>
+</section>
+<section class="sheet" id="p9">
+  <header class="top"><div class="brand"><img alt="" src="../../dist/assets/mark.svg"><span>Access<em>AI</em></span></div><span>国赛技术报告　 /　交互与应用</span></header>
+  <main>
+    <div class="eyebrow">08　辅助功能与昆明场景</div>
+    <h2>让乘客能把需求交给下一位协助者</h2>
+    <p class="lead">换乘信息需要在路上反复查看。车站嘈杂、网络中断或双方难以口头交流时，可以改用文字步骤、大字求助卡或事先准备好的联系信息。</p>
+    <div class="duo">
+     <figure><img src="screens/card.png" alt="从中环到油塘的求助卡，注明无法在北角换乘" class="art " style="height:357px"><figcaption><b>图 4</b> 港铁卡写清换乘限制和待核实的设备。</figcaption></figure>
+     <figure><img src="screens/city.png" alt="昆明乘车协助卡列出上车渡板、出口与会合请求" class="art " style="height:357px"><figcaption><b>图 5</b> 昆明卡整理出发站、到达站和协助需求。</figcaption></figure>
+    </div>
+    <h3>在昆明，先把电话要问的内容备好</h3>
+    <p>切换到“昆明地铁 · 乘车协助”，填写上下车站和可选时间，勾选过闸、上车渡板、站内引导或文字提醒。卡片会补充会合位置和电梯停用时替代通道的问题，乘客自行决定是否联系 <b>0871-96596</b>。</p>
+    <p class="note">服务信息据<a href="https://www.kunming.cn/news/c/2023-06-20/13721952.shtml">昆明信息港</a>与<a href="https://yn.yunnan.cn/system/2024/05/17/033058960.shtml">云南网</a>的公开报道整理，2026 年 12 月 19 日查阅。最新服务方式及受理情况以运营方回复为准。卡片在本机编辑，生成卡片不会自动拨号或提交预约。</p>
+    <aside class="call "><h3><b>提供多种完成任务的方式</b></h3><p>地图有对应的站序和文字步骤。支持键盘跳转、弹窗关闭后恢复焦点、大字、高对比度和减少动态效果。可把求助文字复制到其他应用，或在浏览器支持时朗读。</p></aside>
+  </main>
+  <footer class="foot"><span>交互实录　 /　02:56 港铁求助卡　·　03:24 昆明乘车协助　·　05:23 弱网体验</span><b>09　/　17</b></footer>
+</section>
+<section class="sheet" id="p10">
+  <header class="top"><div class="brand"><img alt="" src="../../dist/assets/mark.svg"><span>Access<em>AI</em></span></div><span>国赛技术报告　 /　测试与评估</span></header>
+  <main>
+    <div class="eyebrow">09　固定回归集</div>
+    <h2>工具第一次选对了吗？最终回答合格吗？</h2>
+    <p class="lead">这两个问题要分开统计。先检查模型选的函数名，再核对最终回答的动作、必需与禁用来源、关键词和澄清行为。</p>
+    <h3>同一批 26 道题，比较首次选工具</h3>
+    <div class="chart"><div class="bar light"><span>首轮</span><div><i style="width:65.38%"></i></div><b>17 / 26</b></div><div class="bar "><span>调整调度提示后</span><div><i style="width:84.62%"></i></div><b>22 / 26</b></div><p class="small">在提示中细分单站查询、跨站预检、虚构演练和信息不足的情形。两次测试的最终结果均为 26/26。</p></div>
+    <h3>加上 12 道新表达后的真实模型记录</h3>
+    <table class="tight">
+      <thead><tr><th scope="col" style="width:23%">阶段</th><th scope="col" style="width:16%">首次选对</th><th scope="col" style="width:17%">回答合格</th><th scope="col" style="width:44%">值得复查的记录</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">第二轮</th><td>32 / 38</td><td>37 / 38</td><td>F11 动作正确却引用了付费区记录。</td></tr>
+        <tr><th scope="row">区域专项</th><td>4 / 4</td><td>4 / 4</td><td>另测 4 道闸区题，未并入总数。</td></tr>
+        <tr class="focus"><th scope="row">六工具实测版</th><td>31 / 38</td><td>38 / 38</td><td>规则调整 7 题。重排校验通过 23/23。</td></tr>
+      </tbody>
+    </table>
+    <p class="note">真实调用时的代码见 1bb7e67。首次选对 22 + 9 题，较第二轮少 1 题。后续口语修正见第 12 页，提交版另做本地复测，38/38 通过。这批题已用于调试，无法估计真实使用中的正确率。</p>
+    <div class="gap"><div class="grid3"><div class="kpi"><b>1.64 秒</b><span>文本中位耗时 · 38 题</span></div><div class="kpi"><b>2.31 秒</b><span>文本第 95 百分位</span></div><div class="kpi"><b>6 / 6</b><span>合成告示的设施与状态</span></div></div></div>
+    <aside class="call good"><h3><b>计时与判定边界</b></h3><p>计时覆盖模型调用、工具执行和重排，不含浏览器渲染。自制告示包含停用、恢复与模糊表达，中位耗时 590 毫秒。尚未评测实景照片。</p></aside>
+    <p class="note">证据　<a href="https://github.com/Estrela717/AccessAI/blob/national-2026/docs/national/evidence/initial-live.json">首轮</a>　·　<a href="https://github.com/Estrela717/AccessAI/blob/national-2026/docs/national/evidence/second-live.json">第二轮</a>　·　<a href="https://github.com/Estrela717/AccessAI/blob/national-2026/docs/national/evidence/zone-retest.json">区域复测</a>　·　<a href="https://github.com/Estrela717/AccessAI/blob/national-2026/docs/national/evidence/final-live.json">六工具实测</a>　·　<a href="https://github.com/Estrela717/AccessAI/blob/national-2026/docs/national/evidence/final-local.json">本地对照</a></p>
+  </main>
+  <footer class="foot"><span>评测方法　 /　tests/guide-cases.cjs　·　tests/national-eval.cjs</span><b>10　/　17</b></footer>
+</section>
+<section class="sheet" id="p11">
+  <header class="top"><div class="brand"><img alt="" src="../../dist/assets/mark.svg"><span>Access<em>AI</em></span></div><span>国赛技术报告　 /　测试与评估</span></header>
+  <main>
+    <div class="eyebrow">10　换乘与口语对照集</div>
+    <h2>模型什么时候帮上了忙？</h2>
+    <p class="lead">另写 20 道题，包含 8 个换乘任务和 12 个口语表达。先用相同问句比较本地规则与模型接入版，再根据失败案例修正匹配和意图判断。</p>
+    <h3>12 道口语题的最终回答通过数</h3>
+    <div class="chart"><div class="bar light"><span>起初 · 本地</span><div><i style="width:8.33%"></i></div><b>1 / 12</b></div><div class="bar "><span>起初 · 接入模型</span><div><i style="width:66.67%"></i></div><b>8 / 12</b></div><div class="bar green"><span>修正后 · 本地</span><div><i style="width:100.00%"></i></div><b>12 / 12</b></div><div class="bar green"><span>修正后 · 接入模型</span><div><i style="width:100.00%"></i></div><b>12 / 12</b></div><p class="small">初次比较中，接入模型的版本多通过 7 题。两版共用约束规则。修正后复用了同一组问题，无法据此估计模型在未见问题上的净收益。</p></div>
+    <h3>四个失败案例带来的修改</h3>
+    <table class="tight">
+      <thead><tr><th scope="col" style="width:18%">题号</th><th scope="col" style="width:36%">观察到的错误</th><th scope="col" style="width:46%">修改和复查结果</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">P03、P06</th><td>把闸外如厕或车门空隙误读成从一站前往另一站。</td><td>区分站内位置和真实车站，分别返回油塘闸外核实提示与中环上车折板记录。</td></tr>
+        <tr><th scope="row">P05、P12</th><td>“想看屏幕上的通知”触发了视力辅助设施。</td><td>区分文字显示与触觉引导，补充设施描述和目录检索，返回相关站点的信息屏。</td></tr>
+      </tbody>
+    </table>
+    <aside class="call alert"><h3><b>保留一次失败，不用重试覆盖</b></h3><p>8 个换乘任务最初两版都通过。优化后本地为 8/8，接入模型为 7/8。T01 在 10.78 秒后报告上游连接不可用，因此模型版整批计为 19/20。本题单独重试用时 2.39 秒，通过，另存记录。</p></aside>
+    <p class="note">这一轮同时修改了检索、提示词和规则，不能把全部改进归因于某一模块。下一轮应当先固定版本，再请未参与开发的使用者独立出题，额外评估错误承诺和未发现的可行替代方案。</p>
+    <p class="note">原始记录　<a href="https://github.com/Estrela717/AccessAI/blob/national-2026/docs/national/evidence/study-live.json">初测</a>　·　<a href="https://github.com/Estrela717/AccessAI/blob/national-2026/docs/national/evidence/study-tuned-live.json">修正后</a>　·　<a href="https://github.com/Estrela717/AccessAI/blob/national-2026/docs/national/evidence/study-t01-retry.json">T01 单题重试</a>　·　<a href="https://github.com/Estrela717/AccessAI/blob/national-2026/tests/study-cases.cjs">完整问题及判定条件</a></p>
+  </main>
+  <footer class="foot"><span>对照集　 /　8 道换乘题 + 12 道口语题　·　单独统计</span><b>11　/　17</b></footer>
+</section>
+<section class="sheet" id="p12">
+  <header class="top"><div class="brand"><img alt="" src="../../dist/assets/mark.svg"><span>Access<em>AI</em></span></div><span>国赛技术报告　 /　测试与评估</span></header>
+  <main>
+    <div class="eyebrow">11　设施检索对照实验</div>
+    <h2>只关闭目录检索，答案的依据会变吗？</h2>
+    <p class="lead">为 14 类设施各写一个直接问法和一个口语问法，先将题目提交到 Git，再逐站运行。两组共用相同的明确用词、出行偏好、区域过滤与排序规则，只切换目录主题和 BM25 分值。</p>
+    <h3>初测时，口语题的目标设施能否进入前四条</h3>
+    <div class="chart"><div class="bar light"><span>关闭目录检索</span><div><i style="width:34.98%"></i></div><b>1065 / 3045</b></div><div class="bar "><span>启用目录检索</span><div><i style="width:84.73%"></i></div><b>2580 / 3045</b></div><p class="small">初测命中率由 35.0% 提高到 84.7%。14 个口语模板中，9 个得到改善，5 个持平。直接问法由 2,739 / 3,045 提高到 3,045 / 3,045。</p></div>
+    <p class="note">每种问法按 95 个车站和 3 种偏好展开，共 3,990 组。其中 3,045 组有目标设施记录，计入命中率。工程公告单独展示，排位不计入前四条。其余 945 组只核对是否虚构目标记录。</p>
+    <h3>失败追踪与同题复测</h3>
+    <p>“过闸后想解手”曾把检索重点移到闸机。“凸字”和“斜面”也会漏检。补充明确用词和闸区限制，修正把“上去”当作更改目的地的判断，并增加繁体和出口编号检查。</p>
+    <div class="section"><table class="tight">
+      <thead><tr><th scope="col" style="width:28%">复测口语题</th><th scope="col" style="width:35%">第一条命中</th><th scope="col" style="width:37%">前四条命中</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">关闭目录检索</th><td>883 / 3,045　（29.0%）</td><td>1,560 / 3,045　（51.2%）</td></tr>
+        <tr class="focus"><th scope="row">启用目录检索</th><td>2,904 / 3,045　（95.4%）</td><td>3,045 / 3,045　（100%）</td></tr>
+      </tbody>
+    </table></div>
+    <aside class="call alert"><h3><b>仍有 141 组的目标没有排在第一位</b></h3><p>这些情况来自询问“电子屏”的同一句话，部分站点的其他显示设施排得更靠前。实验只测给定车站的证据命中，未调用模型。模板反复展开且复测已针对同题优化，不能把 3,045 组解读成独立用户或现场成功率。</p></aside>
+    <p class="note">复现　<code>npm run test:retrieval</code>　·　<a href="https://github.com/Estrela717/AccessAI/blob/national-2026/tests/retrieval-pairs.cjs">固定问句</a>　·　<a href="https://github.com/Estrela717/AccessAI/blob/national-2026/docs/national/evidence/retrieval-before.json">初测明细</a>　·　<a href="https://github.com/Estrela717/AccessAI/blob/national-2026/docs/national/evidence/retrieval-release.json">复测明细</a></p>
+  </main>
+  <footer class="foot"><span>对照实现　 /　tests/retrieval-comparison.cjs　·　初测版本 1bb7e67</span><b>12　/　17</b></footer>
+</section>
+<section class="sheet" id="p13">
+  <header class="top"><div class="brand"><img alt="" src="../../dist/assets/mark.svg"><span>Access<em>AI</em></span></div><span>国赛技术报告　 /　工程验证</span></header>
+  <main>
+    <div class="eyebrow">12　算法、可访问性与性能</div>
+    <h2>找到一条路，还要检查有没有更好的路</h2>
+    <p class="lead">用另一种算法 Floyd–Warshall 计算参考结果，逐项对比站序代价、换乘限制和街区最短距离。下表是 145 项自动化测试中展开的部分组合。</p>
+    <table class="tight">
+      <thead><tr><th scope="col" style="width:25%">检查项</th><th scope="col" style="width:17%">组合数</th><th scope="col" style="width:58%">核对内容</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">常规行程</th><td>18,050</td><td>95 × 95 个起终点，分别优先少换乘和少经停。</td></tr>
+        <tr><th scope="row">指定站不换乘</th><td>24,150</td><td>22,338 组有备选，其中 15,708 组仍经原站。另有 1,812 组无解。</td></tr>
+        <tr><th scope="row">街区演练</th><td>21,600</td><td>15 × 15 个起终点、12 种净宽下限、4 种封闭条件和 2 种坡道选择。</td></tr>
+      </tbody>
+    </table>
+    <div class="gap" style="display:grid;grid-template-columns:1fr 220px;gap:30px;align-items:center">
+      <div>
+        <h3>浏览器走完 17 组操作</h3>
+        <p>覆盖键盘跳转、弹窗焦点、连续追问、手动确认、弱网恢复、分享与离线刷新。视口覆盖 320 至 1,440 像素。模型异常和多轮状态用模拟响应稳定复现。</p>
+        <h3>可访问性还需要人工验证</h3>
+        <p>在 10 个界面状态运行 axe-core 4.11.1，未报告自动可判定的违规项。另取 29 组颜色，最低对比度约 4.76∶1。地图叠色、实际读屏顺序与操作负担仍待人工和用户验证。</p>
+        <h3>本机首屏与静态资源</h3>
+        <p>Edge 159，每个视口预热 1 次后测 7 次。首次内容绘制中位数为桌面 112 毫秒、手机尺寸 104 毫秒。6 个首屏相关文件共 434,322 字节，离线估算 gzip 后约 143 KB。</p>
+      </div>
+      <figure><img src="screens/mobile-large.png" alt="390 像素视口的大字界面，显示地图、行程和底部行动按钮" class="art mob"><figcaption><b>图 6</b> 390 × 844 视口。</figcaption></figure>
+    </div>
+    <p class="note">测量绕过浏览器缓存与 Service Worker，未模拟移动芯片或弱网。数据来自本机回环地址，不能代表公网速度。自动化扫描不等于无障碍认证。</p>
+  </main>
+  <footer class="foot"><span>核验入口　 /　npm run verify　·　npm run test:browser　·　npm run test:performance</span><b>13　/　17</b></footer>
+</section>
+<section class="sheet" id="p14">
+  <header class="top"><div class="brand"><img alt="" src="../../dist/assets/mark.svg"><span>Access<em>AI</em></span></div><span>国赛技术报告　 /　可靠性与隐私</span></header>
+  <main>
+    <div class="eyebrow">13　失效处理</div>
+    <h2>断网、识别错误或资料不足时还能做什么</h2>
+    <p class="lead">出行助手把能在设备上完成的操作保留在浏览器内。模型接口不可用时，乘客可以沿用刚才的问题、选择和路线条件，主动切回本地查询。</p>
+    <table class="tight">
+      <thead><tr><th scope="col" style="width:18%">风险</th><th scope="col" style="width:46%">项目采取的措施</th><th scope="col" style="width:36%">仍需注意</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">服务不可达</th><td>保留原问题，允许用户切回本地，不自动重复产生计费请求。</td><td>离线仅能使用已收录内容，无法读取新公告。</td></tr>
+        <tr><th scope="row">伪造结论</th><td>校验函数名、参数、证据编号及追问类别。工程提示不允许被重排隐藏。</td><td>事实依据本身可能过期，乘客应查看原文。</td></tr>
+        <tr><th scope="row">照片泄露</th><td>选择照片后缩至最长边 1,280 像素，重编码 JPEG。识别前要求明确同意。</td><td>画面仍可能包含人脸与信息，请先裁剪。接入服务商按其条款处理。</td></tr>
+        <tr><th scope="row">链接和收藏</th><td>收藏保存在本机浏览器。分享通过显式操作生成，不携带 API 密钥。</td><td>链接可暴露出行选择，在共用设备使用后应清理收藏。</td></tr>
+      </tbody>
+    </table>
+    <div class="split center gap">
+      <div>
+        <h3>把调用放在本机服务</h3>
+        <p>Node.js 只监听回环地址，检查 Host 和请求来源，设置每个地址每分钟 20 次、并发 3 次与 45 秒超时。模型请求仅携带本次问题和必要上下文，项目不持久化上传的照片。</p>
+        <h3>缓存范围可以复查</h3>
+        <p>在支持的环境完成首次加载和缓存后，断网也能再次打开。Service Worker 只缓存五个静态资源，不缓存接口结果、用户照片或带查询参数的请求。</p>
+      </div>
+      <figure><img src="screens/examples.png" alt="AI 实测展示错误拦截，未将虚构街区接到港铁行程" class="art " style="height:314px"><figcaption><b>图 7</b> 无密钥也可查看已记录的 G03 拦截过程。</figcaption></figure>
+    </div>
+    <p class="note">“AI 实测”展示固定问题的历史调用。点击示例只会填入问题。新的云端请求须在本机启用服务，并由用户发起。</p>
+  </main>
+  <footer class="foot"><span>安全边界　 /　server.cjs　·　lib/vision.cjs　·　src/offline.js</span><b>14　/　17</b></footer>
+</section>
+<section class="sheet" id="p15">
+  <header class="top"><div class="brand"><img alt="" src="../../dist/assets/mark.svg"><span>Access<em>AI</em></span></div><span>国赛技术报告　 /　部署与复现</span></header>
+  <main>
+    <div class="eyebrow">14　运行方式</div>
+    <h2>没有 API 密钥也能复查主要流程</h2>
+    <p class="lead">获取国赛分支，进入项目根目录。仓库含构建产物、配置模板、测试与实测记录。</p>
+    <h3>路径一　先体验无密钥版本</h3>
+    <p>解压后可直接打开 <code>dist/index.html</code>。如有 Node.js 20.12+，可核验后启动服务。</p>
+    <pre>node scripts/verify-national.cjs
+    node server.cjs</pre>
+    <p>浏览器访问 <code>http://127.0.0.1:4173</code>。在出行助手内打开“AI 实测”查看原始问题、调用结果和来源。静态站点保留同一体验，不向访问者提供作者的模型接口。</p>
+    <h3>路径二　使用自己的服务配置</h3>
+    <p>将 <code>.env.example</code> 复制为 <code>.env</code>，填写百炼 OpenAI 兼容基础地址和自己的密钥，不附加 <code>/chat/completions</code>。文本用 <code>qwen-plus</code>，视觉用 <code>qwen3.6-flash</code>。显式留空视觉项可停用识别。修改后重启服务。</p>
+    <table class="tight">
+      <thead><tr><th scope="col" style="width:26%">复现目标</th><th scope="col" style="width:74%">操作</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">构建前端与内核</th><td><code>npm ci</code> 后运行 <code>npm run build</code>，包含严格类型检查。</td></tr>
+        <tr><th scope="row">离线回归与口语题</th><td><code>npm run evaluate</code> 和 <code>node tests/national-eval.cjs --study</code></td></tr>
+        <tr><th scope="row">浏览器检查</th><td><code>npm run test:browser</code>，可用 BROWSER_PATH 指定浏览器。</td></tr>
+        <tr><th scope="row">真实模型复测</th><td><code>node tests/national-eval.cjs --extra --live --images</code></td></tr>
+      </tbody>
+    </table>
+    <aside class="call alert"><h3><b>费用与发布边界</b></h3><p>真实模型复测会发出计费请求。服务商状态与模型升级可能影响结果。发布静态演示时只使用 dist，切勿上传本机的 .env 或将密钥写入前端。</p></aside>
+    <p class="note">项目仓库　<a href="https://github.com/Estrela717/AccessAI/tree/national-2026">github.com/Estrela717/AccessAI/tree/national-2026</a></p>
+  </main>
+  <footer class="foot"><span>建议环境　 /　Node.js 24.11　·　Edge 或 Chrome　·　锁定依赖见 package-lock.json</span><b>15　/　17</b></footer>
+</section>
+<section class="sheet" id="p16">
+  <header class="top"><div class="brand"><img alt="" src="../../dist/assets/mark.svg"><span>Access<em>AI</em></span></div><span>国赛技术报告　 /　总结与展望</span></header>
+  <main>
+    <div class="eyebrow">15　创新点与应用价值</div>
+    <h2>把“需要确认”变成下一步能做的事</h2>
+    <p class="lead">乘客可以提前找出最不确定的一段行程，带着具体的问题去询问站员。这项设计还需要通过实地试验来验证。</p>
+    <h3>技术创新</h3>
+    <ol class="steps"><li><b>把不同来源的证据放到同一趟行程里</b><p>站序决定哪些地点需要重点查看，出入口和票务区限定哪些资料可以采用，工程公告优先于排序。输出能追溯到相应的记录或信息缺口。</p></li><li><b>将模型选工具和规则执行分别记录</b><p>模型解释口语，程序检查现实与演练的边界，算法重新求解路线。对话、地图和求助卡共同使用已确认的条件，评测保留模型的原始选择。</p></li></ol>
+    <h3>应用与交互创新</h3>
+    <p>乘客可以说“换个地方转车”，先比较是否增加站数、列车是否仍经过原站，再自行确认。遇到告示时，乘客能核对原文、决定是否标记路段。对缺少车站清单的城市，助手转为帮助乘客准备沟通内容。</p>
+    <h3>从校园服务试点开始</h3>
+    <table class="tight">
+      <thead><tr><th scope="col" style="width:18%">下一阶段</th><th scope="col" style="width:36%">拟与谁合作</th><th scope="col" style="width:46%">如何判断是否有用</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">现场核对</th><td>校园无障碍服务人员与使用轮椅、读屏或文字辅助的志愿者</td><td>经同意记录完成用时、误解次数、独立完成率与主动求助点。</td></tr>
+        <tr><th scope="row">资料维护</th><td>场馆或交通服务方</td><td>记录资料更新时间和复核人，跟踪过期提示、纠错时长和误报。</td></tr>
+        <tr><th scope="row">持续运营</th><td>学校、场馆与城市服务机构</td><td>探索机构承担资料维护和定制部署费用，基础查询保留低成本入口。</td></tr>
+      </tbody>
+    </table>
+    <aside class="call good"><h3><b>优先验证最容易造成误解的决定</b></h3><p>下一轮会请参与者判断“经停与换乘”“列有电梯与正在运行”“记录缺失与设施不存在”三组区别。若出现危险误解，先调整文案与交互，再扩大试点。</p></aside>
+  </main>
+  <footer class="foot"><span>验证方向　 /　任务完成、风险理解、数据维护　·　尚无商业合作或用户规模结论</span><b>16　/　17</b></footer>
+</section>
+<section class="sheet" id="p17">
+  <header class="top"><div class="brand"><img alt="" src="../../dist/assets/mark.svg"><span>Access<em>AI</em></span></div><span>国赛技术报告　 /　资料与署名</span></header>
+  <main>
+    <div class="eyebrow">16　数据、引用与作品声明</div>
+    <h2>资料从哪里来，怎样复核</h2>
+    <p class="lead">港铁运营资料采用固定快照，方便复现。查阅日期只表示本项目访问资料的时间。实际出行前，请以运营方的最新公告和站员回复为准。</p>
+    <h3>运营资料及其适用范围</h3>
+    <ol class="bibliography">
+      <li><a href="https://data.gov.hk/sc-data/dataset/mtr-data-routes-fares-barrier-free-facilities">资料一线通 · 港铁线、车费和无障碍设施</a>。2026 年 12 月 18 日获取线路及车站、设施分类和车站设施三份 CSV，保留源文件及 SHA-256。9 条重铁线路包含 11 组站序，未纳入机场快线、轻铁或不同站名之间的步行接驳。</li>
+      <li><a href="https://www.mtr.com.hk/ch/customer/services/lift_replacement.html">港铁 · 升降机翻新及更换工程</a>与<a href="https://www.mtr.com.hk/ch/customer/services/free_search.php?station=48">车站无障碍设施查询</a>。摘录油塘 B2 和迪士尼站大堂至站台电梯两项工程。分别自 2026 年 6 月 22 日和 7 月 27 日起，计划至 2027 年第一季度，时间可能调整。</li>
+      <li><a href="https://www.kunming.cn/news/c/2023-06-20/13721952.shtml">昆明信息港 · 地铁预约服务</a>与<a href="https://yn.yunnan.cn/system/2024/05/17/033058960.shtml">云南网 · 昆明地铁无障碍出行</a>。用于服务渠道和沟通需求举例。昆明卡不提供线路、实时设施或预约成功承诺。</li>
+    </ol>
+    <p class="note">鸣谢香港特别行政区政府、香港铁路有限公司及 DATA.GOV.HK。相关知识产权归香港特别行政区政府及有关机构所有，数据集知识产权拥有人为香港铁路有限公司。详见<a href="https://data.gov.hk/en/terms-and-conditions">使用条款</a>与<a href="https://github.com/Estrela717/AccessAI/blob/national-2026/data/mtr/README.md">项目资料说明</a>。</p>
+    <h3>程序与证据入口</h3>
+    <table class="tight">
+      <thead><tr><th scope="col" style="width:23%">内容</th><th scope="col" style="width:77%">位置或链接</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">参赛版本</th><td><a href="https://github.com/Estrela717/AccessAI/tree/national-2026">github.com/Estrela717/AccessAI/tree/national-2026</a></td></tr>
+        <tr><th scope="row">本地核验</th><td><a href="https://github.com/Estrela717/AccessAI/blob/national-2026/scripts/verify-national.cjs">核验脚本</a>　·　<a href="https://github.com/Estrela717/AccessAI/blob/national-2026/docs/national/evidence/README.md">评测说明、原始记录与适用范围</a></td></tr>
+        <tr><th scope="row">开源组件</th><td><a href="https://github.com/Estrela717/AccessAI/blob/national-2026/dist/THIRD-PARTY-NOTICES.txt">React、React DOM、Scheduler、Lucide 与第三方资料声明</a></td></tr>
+        <tr><th scope="row">演示视频</th><td><a href="https://github.com/Estrela717/AccessAI/blob/national-2026/docs/national/video/README.md">实录方式及章节</a>　·　<a href="https://help.aliyun.com/zh/model-studio/qwen-audio-tts-voice-list">通义千问语音合成音色说明</a></td></tr>
+      </tbody>
+    </table>
+    <aside class="call "><h3><b>作品声明</b></h3><p>云南大学曲珈莹以 Estrela717 团队单人参赛，项目从本人原有 AccessAI 网页持续开发，未基于其他完整项目改造。开发、测试、文档与视频制作使用 AI 辅助。图中线路为项目绘制的示意图，演练告示为自制素材，普通话讲解采用合成女声。</p></aside>
+  </main>
+  <footer class="foot"><span>AccessAI 5.0　 /　云南大学　·　Estrela717　·　2026 年 12 月</span><b>17　/　17</b></footer>
+</section>
+</body>
+</html>

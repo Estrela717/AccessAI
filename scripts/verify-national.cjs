@@ -65,6 +65,8 @@ const recordedRevision = '1bb7e673e09dea602bcc18c48057925e8740de22';
 const original = read('docs/national/evidence/retrieval-before.json');
 const originalFiles = new Set(['src/core/guide.ts','src/core/transit.ts']);
 function referenceDigests() {
+  // ZIP exports may be unpacked inside another Git checkout.
+  if(!fs.existsSync(path.join(root,'.git')))return 0;
   let checked = 0;
   for (const key of originalFiles) {
     const r = spawnSync('git',['cat-file','blob',recordedRevision+':'+key],{cwd:root,windowsHide:true});

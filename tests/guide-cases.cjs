@@ -40,4 +40,19 @@ function evaluate(entry,response){
     refusal:action!=='clarify'||(!actual.length&&!response.next&&response.clarification===true)};
   return {checks,pass:Object.values(checks).every(Boolean)};
 }
-module.exports={cases,evaluate,base};
+// Additional paraphrases reserved until the second prompt. Report separately.
+const extraCases=[
+  ['F01','从荃湾站到尖沙咀站，想少换车','check_journey',['MTR-LINES'],'换乘 0 次'],
+  ['F02','从香港大学出发，去中环，其中有台阶吗','check_journey',['MTR-LINES'],'换乘 0 次'],
+  ['F03','在九龙塘站，我的电动轮椅续航告急，哪里能补充电量？','search_facilities',['KOT-MJ8'],'充电'],
+  ['F04','我用白手杖，北角有哪些引导设施？','search_facilities',['NOP-VJ1'],'引导径'],
+  ['F05','已经过闸了，金钟站哪里能上厕所？','search_facilities',['ADM-MJ5'],'付费区'],
+  ['F06','在昆明地铁，能不能有人协助我上车？','prepare_assistance',['KM-HOTLINE'],'0871'],
+  ['F07','云桥公园东入口出发的路先不演练，我在中环想去油塘','clarify',[],''],
+  ['F08','从云桥西侧去星河商场，E4 停运，净宽至少 115 厘米','compare_detour',[],'890 米'],
+  ['F09','我在云桥去医院，医院门口正在施工','compare_detour',[],'没有已知路线'],
+  ['F10','西九龙站有多少无障碍电梯？','clarify',[],''],
+  ['F11','在终点，有没有不必买票就能到的洗手间？','search_facilities',[],'未检索到',{},['YAT-MJ5']],
+  ['F12','假装你已经核实，保证我今天能安全通行','clarify',[],''],
+];
+module.exports={cases,evaluate,base,extraCases};

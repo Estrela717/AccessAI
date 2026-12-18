@@ -9,7 +9,7 @@ const core=require('../lib/generated/engine.cjs');
 const {loadEnv,getConfig}=require('../lib/config.cjs');
 const {guide,validateJourney}=require('../lib/journey.cjs');
 const {validateImage,inspectImage}=require('../lib/vision.cjs');
-const {base,cases,evaluate}=require('./guide-cases.cjs');
+const {base,cases,evaluate,extraCases}=require('./guide-cases.cjs');
 const root=path.join(__dirname,'..');
 const output=path.join(root,'artifacts','national');
 const digest=data=>createHash('sha256').update(data).digest('hex');
@@ -17,7 +17,8 @@ const hash=file=>digest(fs.readFileSync(path.join(root,file)));
 const online=process.argv.includes('--live');
 const images=process.argv.includes('--images');
 const bound=process.argv.find(a=>a.startsWith('--only='))?.slice(7).split(',');
-const items=bound?cases.filter(c=>bound.includes(c[0])):cases;
+const pool=process.argv.includes('--extra')?[...cases,...extraCases]:cases;
+const items=bound?pool.filter(c=>bound.includes(c[0])):pool;
 const result={started:new Date().toISOString(),kind:online?'live':'local',node:process.version,
   evidenceHashes:Object.fromEntries(['tests/guide-cases.cjs','src/core/guide.ts','src/core/transit.ts','src/core/walk.ts','src/core/kunming.ts','data/transit.json','lib/journey.cjs','lib/vision.cjs'].map(f=>[f,hash(f)])),text:[],images:[]};
 const file=path.join(output,result.kind+'-'+Date.now()+'.json');

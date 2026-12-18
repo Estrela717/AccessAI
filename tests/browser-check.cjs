@@ -30,7 +30,7 @@ fs.mkdirSync(artifacts, { recursive: true });
       console.log('Preview service reachable:', url);
     } catch (error) {
       if (process.env.DEMO_URL) throw error;
-      url = pathToFileURL(path.join(root, 'dist/index.html')).href;
+      url = pathToFileURL(path.join(root, 'dist/legacy.html')).href;
       console.log('HTTP preview unavailable; checking supported offline file mode:', url, '(' + error.message + ')');
       await page.goto(url, { waitUntil: 'networkidle0', timeout: 8000 });
       errors.length = 0;

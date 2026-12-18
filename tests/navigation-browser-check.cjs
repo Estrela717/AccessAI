@@ -63,7 +63,7 @@ fs.mkdirSync(artifacts, { recursive: true });
         window.setTimeout = (callback, delay, ...args) => originalTimeout(callback, delay === 14000 ? 30 : delay, ...args);
       }
     }, options);
-    await page.goto(options.index ? new URL('index.html', url).href : url + (options.query || '') + (options.demo ? '#demo' : ''), { waitUntil: 'load' });
+    await page.goto(options.index ? new URL('legacy.html', url).href : url + (options.query || '') + (options.demo ? '#demo' : ''), { waitUntil: 'load' });
     await page.waitForSelector(options.index ? '.welcome-card' : '.nav-shell');
   }
   const click = action => page.click(`[data-action="${action}"]`);

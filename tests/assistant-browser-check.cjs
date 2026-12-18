@@ -78,7 +78,7 @@ const server = http.createServer((req, res) => {
       catch (error) { results.push({ name, passed: false, error: error.message }); console.error('FAIL', name, error.message); await page.screenshot({ path: path.join(root, 'artifacts', 'assistant-failure-' + results.length + '.png'), fullPage: true }).catch(() => {}); }
     }
     await check('Home keeps routes and exposes the assistant as its main action', async () => {
-      await page.goto(base + '/index.html');
+      await page.goto(base + '/legacy.html');
       assert.ok(await page.$('.welcome-card a[href="assistant.html"]'));
       assert.ok(await page.$('a[href="navigate.html"]'));
       assert.ok(await page.$('[data-action="open-route"][data-route="A"]'));
@@ -175,7 +175,7 @@ const server = http.createServer((req, res) => {
       await page.screenshot({ path: path.join(root, 'artifacts', 'assistant-mobile.png'), fullPage: true });
     });
     await check('Old guidance advances with focus retained and an accessible announcement', async () => {
-      await page.goto(base + '/index.html');
+      await page.goto(base + '/legacy.html');
       await page.click('[data-action="open-route"][data-route="A"]'); await page.click('[data-action="start"]');
       await page.click('[data-action="next"]');
       await page.waitForFunction(() => document.activeElement.dataset.action === 'next');

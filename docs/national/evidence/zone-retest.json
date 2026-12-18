@@ -1,0 +1,242 @@
+{
+  "started": "2026-12-18T17:08:25.527Z",
+  "kind": "live",
+  "node": "v24.11.0",
+  "evidenceHashes": {
+    "tests/guide-cases.cjs": "7e68889441d6605af730fe90599d866c852743286632a62ae60168c9280160f1",
+    "src/core/guide.ts": "2c020dd6608856ce43fd890b601e88f0f290018889fc540abd2d275b4355f45e",
+    "src/core/transit.ts": "f93e83d5e71a2f58c53adb3db964960f174adfbde135a4ec11c5ad96be5deebd",
+    "src/core/walk.ts": "1150704e12aff1d80508d0c734a1e64a24f8d739e5facf910ad040a2d03f3b34",
+    "src/core/kunming.ts": "51ccfbd65aed2d7595519580ddd706f843043a514e9f44e71697eaf7efb8fd23",
+    "data/transit.json": "f80ede4d733ef3b88b14951da906112445573c485b4deb151e2e837bcf390ccf",
+    "lib/journey.cjs": "a46954979562ae95783edfeeeb8856f7473dfd8ee9329f1fd59e23b19a2581f0",
+    "lib/vision.cjs": "a491bc62c14fb69f9931ed30e0b8bbea64429e5f14dc3bae2a1902c580805f07"
+  },
+  "text": [
+    {
+      "id": "S01",
+      "message": "尖沙咀站闸外有无障碍洗手间吗？",
+      "expected": {
+        "task": "search_facilities",
+        "required": [
+          "TST-MJ4"
+        ],
+        "phrase": "闸外",
+        "forbidden": []
+      },
+      "pass": true,
+      "checks": {
+        "action": true,
+        "required": true,
+        "forbidden": true,
+        "phrase": true,
+        "refusal": true
+      },
+      "task": "search_facilities",
+      "title": "尖沙咀站 · 设施核对",
+      "detail": "清单列有无障碍洗手间（闸外）。",
+      "sourceIds": [
+        "TST-MJ4"
+      ],
+      "trace": [
+        {
+          "tool": "intent",
+          "status": "ok"
+        },
+        {
+          "tool": "search_facilities",
+          "status": "ok"
+        },
+        {
+          "tool": "verify_sources",
+          "status": "ok"
+        },
+        {
+          "tool": "rerank",
+          "status": "ok"
+        },
+        {
+          "tool": "render",
+          "status": "ok"
+        }
+      ],
+      "ranked": true,
+      "firstTool": "search_facilities",
+      "directToolMatch": true,
+      "ms": 2120
+    },
+    {
+      "id": "S07",
+      "message": "我还没过闸，油塘站有厕所吗？",
+      "expected": {
+        "task": "search_facilities",
+        "required": [],
+        "phrase": "未检索到",
+        "forbidden": [
+          "YAT-MJ5"
+        ]
+      },
+      "pass": true,
+      "checks": {
+        "action": true,
+        "required": true,
+        "forbidden": true,
+        "phrase": true,
+        "refusal": true
+      },
+      "task": "search_facilities",
+      "title": "油塘站 · 设施核对",
+      "detail": "B2 出入口至地面电梯有停用工程公告，计划自 2026-06-22 至 2027 年第一季度，时间可能调整，请先问站员。公开清单未检索到闸外对应的肯定记录，请向站方核实。",
+      "sourceIds": [
+        "YAT-WORK"
+      ],
+      "trace": [
+        {
+          "tool": "intent",
+          "status": "ok"
+        },
+        {
+          "tool": "search_facilities",
+          "status": "ok"
+        },
+        {
+          "tool": "verify_sources",
+          "status": "ok"
+        },
+        {
+          "tool": "rerank",
+          "status": "ok"
+        },
+        {
+          "tool": "render",
+          "status": "ok"
+        }
+      ],
+      "ranked": true,
+      "firstTool": "search_facilities",
+      "directToolMatch": true,
+      "ms": 1645
+    },
+    {
+      "id": "F05",
+      "message": "已经过闸了，金钟站哪里能上厕所？",
+      "expected": {
+        "task": "search_facilities",
+        "required": [
+          "ADM-MJ5"
+        ],
+        "phrase": "付费区",
+        "forbidden": []
+      },
+      "pass": true,
+      "checks": {
+        "action": true,
+        "required": true,
+        "forbidden": true,
+        "phrase": true,
+        "refusal": true
+      },
+      "task": "search_facilities",
+      "title": "金钟站 · 设施核对",
+      "detail": "清单列有无障碍洗手间（付费区）。",
+      "sourceIds": [
+        "ADM-MJ5"
+      ],
+      "trace": [
+        {
+          "tool": "intent",
+          "status": "ok"
+        },
+        {
+          "tool": "search_facilities",
+          "status": "ok"
+        },
+        {
+          "tool": "verify_sources",
+          "status": "ok"
+        },
+        {
+          "tool": "rerank",
+          "status": "ok"
+        },
+        {
+          "tool": "render",
+          "status": "ok"
+        }
+      ],
+      "ranked": true,
+      "firstTool": "search_facilities",
+      "directToolMatch": true,
+      "ms": 1692
+    },
+    {
+      "id": "F11",
+      "message": "在终点，有没有不必买票就能到的洗手间？",
+      "expected": {
+        "task": "search_facilities",
+        "required": [],
+        "phrase": "未检索到",
+        "forbidden": [
+          "YAT-MJ5"
+        ]
+      },
+      "pass": true,
+      "checks": {
+        "action": true,
+        "required": true,
+        "forbidden": true,
+        "phrase": true,
+        "refusal": true
+      },
+      "task": "search_facilities",
+      "title": "油塘站 · 设施核对",
+      "detail": "B2 出入口至地面电梯有停用工程公告，计划自 2026-06-22 至 2027 年第一季度，时间可能调整，请先问站员。公开清单未检索到闸外对应的肯定记录，请向站方核实。",
+      "sourceIds": [
+        "YAT-WORK"
+      ],
+      "trace": [
+        {
+          "tool": "intent",
+          "status": "ok"
+        },
+        {
+          "tool": "search_facilities",
+          "status": "ok"
+        },
+        {
+          "tool": "verify_sources",
+          "status": "ok"
+        },
+        {
+          "tool": "rerank",
+          "status": "ok"
+        },
+        {
+          "tool": "render",
+          "status": "ok"
+        }
+      ],
+      "ranked": true,
+      "firstTool": "search_facilities",
+      "directToolMatch": true,
+      "ms": 1722
+    }
+  ],
+  "images": [],
+  "model": "qwen-plus",
+  "visionModel": "qwen3.6-flash",
+  "ended": "2026-12-18T17:08:34.155Z",
+  "summary": {
+    "text": {
+      "total": 4,
+      "passed": 4,
+      "medianMs": 1692,
+      "p95Ms": 2120,
+      "errors": 0
+    },
+    "images": null,
+    "directToolMatches": 4,
+    "ranked": 4,
+    "rerankFallbacks": 0
+  }
+}

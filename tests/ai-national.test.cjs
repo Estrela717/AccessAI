@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const core=require('../lib/generated/engine.cjs');
-const {cases,base,evaluate}=require('./guide-cases.cjs');
+const {cases,extraCases,base,evaluate}=require('./guide-cases.cjs');
 const {validateJourney,guide}=require('../lib/journey.cjs');
 const {inspectImage,validateImage}=require('../lib/vision.cjs');
 const {validateRequest,executeTool}=require('../lib/assistant.cjs');
@@ -12,9 +12,18 @@ const choice=m=>new Response(JSON.stringify({choices:[{message:m}]}),{status:200
 const call=(name,args={profile:'keep',topics:[]})=>({id:'tool1',type:'function',function:{name,arguments:JSON.stringify(args)}});
 const context=provider=>({config,signal:new AbortController().signal,emit:()=>{},fetchImpl:provider});
 
-for(const c of cases)test('offline national '+c[0]+' '+c[1],()=>{
+for(const c of [...cases,...extraCases])test('offline national '+c[0]+' '+c[1],()=>{
   const result=core.answer(validateJourney(request(c[1],c[5])));
   assert.equal(evaluate(c,result).pass,true,JSON.stringify(result));
+});
+test('fare-boundary constraints take priority over a conflicting model parameter',()=>{
+  for(const m of ['不用进闸','无需购票','未付费','进闸前','不必买票','没刷卡','还没有进站','未过闸']){
+    const s=core.retrieve('YAT',m+'的厕所','wheelchair',[],4,'inside');
+    assert.ok(!s.some(r=>r.id==='YAT-MJ5'),m);
+    assert.equal(core.retrieve('TST',m+'的厕所','wheelchair',[],4,'inside')[0]?.id,'TST-MJ4');
+  }
+  assert.equal(core.zoneOf('已过闸的洗手间','outside'),'inside');
+  assert.equal(core.zoneOf('闸内和闸外都可以'),'any');
 });
 test('Kunming and Hong Kong remain separate, date not invented',()=>{
   const res=core.answer(request('昆明，从大学城站到昆明南火车站，怎么申请轮椅？'));

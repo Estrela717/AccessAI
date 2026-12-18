@@ -6,7 +6,8 @@ import {initialAssistance,kmService,type Assistance} from './kunming';
 export type State = {view:'rail'|'walk';rail:RailInput;walk:WalkInput};
 export type Question = State & { message:string; focus?:string };
 export type GuideTask = 'check_journey'|'search_facilities'|'compare_detour'|'prepare_assistance'|'clarify';
-export type Hint = { task:GuideTask; topics:string[]; profile?:Profile };
+type Zone='outside'|'inside'|'any';
+export type Hint = { task:GuideTask; topics:string[]; profile?:Profile; zone?:Zone };
 export type Proof = { id:string; label:string; text:string; url:string; checked:string; warning?:boolean };
 export type Answer = { title:string; detail:string; sources:Proof[]; notice:string; next?:State; focus?:string;
   task:GuideTask; clarification?:boolean; card?:string; suggestion?:string; ranked?:boolean; kunming?:Assistance };
@@ -55,17 +56,28 @@ function unknownStation(text:string,ids:string[]) {
 
 // Filter by exact station key before scoring. Text similarity cannot move
 // evidence across stations. Unlisted facilities are never negative proof.
-export function retrieve(id:string, text:string, profile:Profile, semantic:string[]=[], k=4):Proof[] {
+export function zoneOf(q:string, suggested:Zone='any'):Zone {
+  // Resolve explicit fare boundaries before accepting semantic hints. Never
+  // offer a staff-only room as a public, ticket-free facility.
+  const free=/(?:不(?:必|用|需要|想|打算|能|可以)?|无(?:需|须)|免|还没(?:有)?|没(?:有)?|未|尚未|无需再|无须再)(?:先|再|去|办理)?(?:购票|买票|刷卡|刷码|付费|付钱|进闸|过闸|进站|买车票|拍卡)|闸外|闸机外|进闸前|过闸前|付费区外|非付费区|unpaid/i.test(q);
+  const paid=/闸内|闸机内|站台|月台|过闸后|进闸后|进站后|已(?:经)?(?:过闸|进闸|刷卡|付费|进站)|\bpaid\b/i.test(q);
+  if(free&&paid)return 'any';
+  if(free)return 'outside';
+  if(paid||/付费区/.test(q))return 'inside';
+  return suggested;
+}
+
+export function retrieve(id:string, text:string, profile:Profile, semantic:string[]=[], k=4, suggested:Zone='any'):Proof[] {
   const station=byId.get(id);
   if (!station) return [];
   const q=zh(text);
   const rule=findTopics(q);
   const allowed = (rule.length ? rule : semantic).filter(t=>Object.hasOwn(topics,t));
   let wanted = allowed.length ? [...new Set(allowed.flatMap(t=>topics[t]))] : groups[profile];
-  const outside=/闸外|未付费|非付费|还没(进站|买票)|没过闸|付费区外/.test(q);
-  const inside=/闸内|已过闸|付费区内|已付费|站台|月台/.test(q) || (!outside && /付费区/.test(q));
+  const zone=zoneOf(q,suggested);
+  const outside=zone==='outside';
   // An inside-only toilet cannot support an outside-toilet answer.
-  if (outside!==inside) {
+  if (zone!=='any') {
     if (allowed.includes('toilet')) wanted=wanted.filter(key=>!['MJ4','MJ5','MJ6'].includes(key)||key===(outside?'MJ4':'MJ5'));
     if (allowed.includes('lift')) wanted=wanted.filter(key=>!key.startsWith('AJ')||(outside?['AJ3','AJ4'].includes(key):key==='AJ8'));
   }
@@ -180,12 +192,13 @@ export function answer(q:Question, hint?:Hint):Answer {
   const usedTrip=planRail(rail)!;
   const journey = routing || help || (!ids.length && /路线|行程|沿途|换乘方式/.test(text));
   const queryIds=journey ? usedTrip.visits : [focus];
-  const sources=queryIds.flatMap(id=>retrieve(id,text,rail.profile,hint?.topics,journey?2:4));
+  const zone=zoneOf(text,hint?.zone);
+  const sources=queryIds.flatMap(id=>retrieve(id,text,rail.profile,hint?.topics,journey?2:4,zone));
   const notices=sources.filter(s=>s.id.endsWith('-WORK'));
   const facts=sources.filter(s=>!s.id.endsWith('-WORK'));
   let detail=journey && rail.from!==rail.to ? usedTrip.segments.map(s=>nameOf(s.stops[0])+'乘'+lines[s.line].label+'至'+nameOf(s.stops.at(-1)!)).join('，')+'。' : '';
   detail+=notices.map(s=>s.text).join('');
-  if(!facts.length)detail+='公开清单未检索到对应的肯定记录，请向站方核实。';
+  if(!facts.length)detail+='公开清单未检索到'+(zone==='outside'?'闸外':zone==='inside'?'闸内':'')+'对应的肯定记录，请向站方核实。';
   else if(!journey)detail+='清单列有'+facts.slice(0,3).map(f=>f.text).join('、')+'。';
   else if(!notices.length)detail+='已列出上下车和换乘站资料，请逐站复核。';
   if (/实时|现在|今天|运行|可用|停运|在修|保证|正常|畅通|能走/.test(text)) detail+='我无法核验此刻的设备状态。';

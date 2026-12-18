@@ -11,6 +11,7 @@ const { validateImage, inspectImage } = require('./lib/vision.cjs');
 const root = path.resolve(__dirname, 'dist');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.ico': 'image/x-icon' };
 const headers = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Cache-Control': 'no-store' };
+types['.webmanifest']='application/manifest+json';
 
 function json(res, status, body) { res.writeHead(status, { ...headers, 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(body)); }
 function publicError(error) { return error instanceof AppError ? { code: error.code, message: error.message } : { code: 'INTERNAL_ERROR', message: '请求暂时无法完成，请重试。' }; }

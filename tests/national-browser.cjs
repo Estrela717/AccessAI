@@ -116,6 +116,58 @@ const hasArg=name=>process.argv.includes(name);
     await viewport(1024,740);await noOverflow('1024');await viewport(1366,768);await noOverflow('1366');
     await shot('qa-laptop');
     note('320 至 1440 像素布局、大字、对比度与手机助手');
+    await page.goto(base);
+    await page.waitForFunction(()=>navigator.serviceWorker?.controller,{timeout:7000});
+    await page.setOfflineMode(true);
+    await page.reload({waitUntil:'domcontentloaded'});
+    await check('.work-note');
+    assert.match(await read('.assistant-open'),/离线/);
+    await press('nav button:nth-child(2)');await hit('.walking .pills button','E4');
+    assert.match(await read('.summary'),/890/);
+    assert.ok(await page.evaluate(async()=>{
+      const keys=(await caches.keys()).filter(k=>k.startsWith('accessai-v5-'));
+      if(keys.length!==1)return false;
+      const requests=await (await caches.open(keys[0])).keys();
+      return requests.length===5 && requests.every(r=>!r.url.includes('api/')&&!r.url.includes('?'));
+    }));
+    await page.setOfflineMode(false);
+    note('断网刷新，缓存只包含五个静态资源，离线仍可绕行');
+    await page.goto(base);await check('.assistant-open');await press('.assistant-open');
+    for(const [q,label] of [
+      ['从中环到尖沙咀','中环 到 尖沙咀'],['终点有没有闸外洗手间？','尖沙咀站'],
+      ['起点有电梯吗？','中环站'],['终点有盲道吗？','尖沙咀站']
+    ]){
+      await page.focus('.composer textarea');await page.keyboard.sendCharacter(q);await press('.composer .send');
+      assert.ok((await read('.chat-log article:last-child h3')).includes(label));
+      assert.match(await read('.context-line'),/中环 至 尖沙咀/);
+    }
+    await esc();note('四轮追问保留用户指定行程，起终点不回退到示例');
+    // Enable the photo picker in a browser fixture only. Fail if an image
+    // escapes before the user explicitly consents and presses Recognize.
+    const preload=await page.evaluateOnNewDocument(()=>{
+      window.photoTestCalls=0;
+      const send=window.fetch;
+      window.fetch=async(url,opts)=>{
+        if(url==='api/capabilities')return Response.json({configured:true,model:'fixture',vision:'fixture'});
+        if(opts?.method==='POST'){window.photoTestCalls++;throw Error('No upload allowed')}
+        return send(url,opts);
+      };
+    });
+    await page.goto(base);await check('.visits');
+    await press('nav button:nth-child(2)');
+    await page.focus('#width');await page.keyboard.press('Home');await page.keyboard.down('Shift');
+    await page.keyboard.press('End');await page.keyboard.up('Shift');
+    await page.keyboard.type('115');await page.keyboard.press('Enter');await wait(120);
+    await hit('.walking .pills button','坡道');await press('.walking .obstacle-head button');
+    await hit('.sign-reader button','演练样图');await page.select('.sign-reader select','lift-E4');
+    assert.match(await read('.sign-reader'),/115 厘米/);
+    await press('.sign-reader select + .consent input');await press('.sign-reader select + .consent + .primary');
+    assert.equal(await page.$('dialog[open]'),null);
+    assert.equal(await page.$eval('#width',e=>e.value),'115');
+    assert.equal(await page.$$eval('.walking .pills button[aria-pressed=true]',a=>a.length),2);
+    assert.equal(await page.evaluate(()=>window.photoTestCalls),0);
+    await page.removeScriptToEvaluateOnNewDocument(preload.identifier);
+    note('样图手动标记保留 115 厘米与原有封闭，未同意识别时零上传');
     await page.goto(pathToFileURL(path.join(__dirname,'../dist/index.html')).href);
     await check('.visits');await press('nav button:nth-child(2)');assert.match(await read('.summary'),/560/);
     note('直接打开 file 协议可离线使用');

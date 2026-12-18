@@ -1,13 +1,13 @@
 import {useEffect,useRef,useState,type FormEvent} from 'react';
-import {ArrowUp, Bot, Camera, Check, ChevronRight, Cloud, Cpu, ImagePlus, LoaderCircle, Mic,
+import {Bot, Camera, Check, ChevronRight, Cloud, Cpu, ImagePlus, LoaderCircle, Mic,
   PencilLine, ScanText, Send, Sparkles, Square, X} from 'lucide-react';
-import {answer, byId, defaultWalk, edge, nameOf, validateState, walkName, type Answer,type Assistance,type State,type WalkInput} from '../core';
+import {answer, byId, edge, nameOf, validateState, walkName, type Answer,type Assistance,type State,type WalkInput} from '../core';
 import {block} from './Walk';
 import {Citations, TextTools, type Announce} from './ui';
 import {exampleSign,picture,stream,type Capabilities} from './cloud';
 
 type Result=Answer&{mode?:string;model?:string;trace?:{tool:string;label:string;status:string}[]};
-type Exchange={q:string;a:Result};
+type Exchange={q:string;a:Result;context:State};
 type Recognition={lang:string;start:()=>void;abort:()=>void;onresult:(e:{results:{transcript:string}[][]})=>void;onend:()=>void;onerror:()=>void};
 const speech=window as Window & {webkitSpeechRecognition?:new()=>Recognition;SpeechRecognition?:new()=>Recognition};
 export const makeRecognizer=speech.SpeechRecognition||speech.webkitSpeechRecognition;
@@ -40,11 +40,14 @@ export function Assistant({state,cap,notify,onUse,onCamera,onStation,onCity,star
   const controller=useRef<AbortController|null>(null);
   const log=useRef<HTMLDivElement>(null);
   const previous=history.at(-1)?.a;
-  const context=previous?.next??state;
+  const context=history.at(-1)?.context??state;
   const focus=previous?.focus;
   const example=context.view==='rail'?['中环到油塘，B2 电梯现在能用吗？','尖沙咀站闸外有无障碍洗手间吗？','在昆明坐轮椅，怎么预约乘车协助？','如果云桥 E4 停运，怎么去星河商场？']:
     ['E4 停运，怎么去星河商场？','净宽至少 120 厘米，怎么去商场？','医院入口施工，还能到医院吗？','香港大学站有盲道吗？'];
   useEffect(()=>()=>controller.current?.abort(),[]);
+  useEffect(()=>{
+    if(!cap.configured){controller.current?.abort();setLive(false)}
+  },[cap.configured]);
   useEffect(()=>{if(log.current)log.current.scrollTop=log.current.scrollHeight},[history.length,pending,error]);
   async function send(e?:FormEvent){
     e?.preventDefault();
@@ -56,7 +59,7 @@ export function Assistant({state,cap,notify,onUse,onCamera,onStation,onCity,star
     try {
       const result:Result= live ? await stream<Result>('journey',body,c.signal,setStage) : answer(body);
       if(result.next&&!validateState(result.next))throw new Error('返回的行程资料不完整。');
-      if(!c.signal.aborted)remember([...history.slice(-7),{q:message,a:result}]);
+      if(!c.signal.aborted)remember([...history.slice(-7),{q:message,a:result,context:result.next??context}]);
     } catch(err) {
       if(!c.signal.aborted) {setError(err instanceof Error&&!/failed to fetch/i.test(err.message)?err.message:'连接中断，问题已保留。可以重试或切换本地。');setText(message)}
       else setText(message);
@@ -116,7 +119,7 @@ export function Dock({open,cap,notify,camera}:{open:(s:string)=>void;cap:Capabil
     <input aria-label="向助手提问" maxLength={500} placeholder={cap.configured?'问 AI，沿途有哪些无障碍设施？':'查询电梯、无障碍洗手间或换乘…'} value={value} onChange={e=>setValue(e.target.value)}/>
     <button className="icon" type="button" onClick={camera} title="识别设施告示" aria-label="识别设施告示"><Camera/></button>
     <Voice update={setValue} notify={notify}/>
-    <button type="submit" className="send" aria-label="前往出行助手"><ArrowUp size={22}/></button>
+    <button type="submit" className="send" aria-label="前往出行助手"><Send size={21}/></button>
   </form>;
 }
 
@@ -146,8 +149,9 @@ export function SignReader({cap,walk,apply}:{cap:Capabilities;walk:WalkInput;app
     }catch(err){if(!c.signal.aborted)setError(err instanceof Error?err.message:'识别失败，可手动标记。')}
     finally{setBusy('');controller.current=null}
   }
-  const selected=demo?defaultWalk:walk;
-  const ready=confirmed&&!!id&&!selected.closed.includes(id);
+  // A sample only supplies a picture. It must never override the user's
+  // origin, destination, width requirement or existing closures.
+  const ready=confirmed&&!!id&&!walk.closed.includes(id);
   return <div className="modal-pad reading sign-reader">
     <p>识别告示中的停用信息，再由你核对地点。只影响虚构云桥演练，不会发布上报或改写真实车站状态。</p>
     {cap.vision?<>{!url?<div className="row even wrap">
@@ -174,10 +178,10 @@ export function SignReader({cap,walk,apply}:{cap:Capabilities;walk:WalkInput;app
     {error&&<p className="error" role="alert">{error}</p>}
     <h3><PencilLine/>手动核对受阻地点</h3>
     <select aria-label="选择受阻地点" value={id} onChange={e=>{setId(e.target.value);setConfirmed(false)}}>
-      <option value="">选择演练设施</option>{['lift-E4','east-ramp','hospital-entry'].map(k=><option key={k} value={k} disabled={selected.closed.includes(k)}>{edge(k)?.label}{selected.closed.includes(k)?'（已受阻）':''}</option>)}
+      <option value="">选择演练设施</option>{['lift-E4','east-ramp','hospital-entry'].map(k=><option key={k} value={k} disabled={walk.closed.includes(k)}>{edge(k)?.label}{walk.closed.includes(k)?'（已受阻）':''}</option>)}
     </select>
     <label className="consent"><input type="checkbox" disabled={!id} checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>
-      确认在{demo?'样图默认场景（去商场，100 厘米）':'当前演练'}中模拟所选设施停用。</label>
-    <button className="primary" disabled={!ready||!!busy} onClick={()=>apply(block(selected,id))}>应用到街区演练</button>
+      确认在当前演练（去{walkName(walk.destination)}，最小净宽 {walk.width} 厘米）中模拟所选设施停用。</label>
+    <button className="primary" disabled={!ready||!!busy} onClick={()=>apply(block(walk,id))}>应用到街区演练</button>
   </div>;
 }

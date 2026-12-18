@@ -24,7 +24,7 @@ input[role=switch]::before{content:"";display:block;width:20px;height:20px;borde
 input[role=switch]:checked{background:var(--blue)}
 input[role=switch]:checked::before{transform:translateX(18px)}
 input::placeholder,textarea::placeholder{color:#65758b;opacity:1}
-select{cursor:pointer}
+select{cursor:pointer;appearance:none;padding-right:36px;background-image:linear-gradient(45deg,transparent 50%,#415570 50%),linear-gradient(135deg,#415570 50%,transparent 50%);background-position:calc(100% - 18px) center,calc(100% - 13px) center;background-size:5px 5px;background-repeat:no-repeat}
 textarea{resize:vertical;width:100%}
 a{color:var(--blue-deep);text-decoration-thickness:1px;text-underline-offset:3px}
 :focus-visible{outline:3px solid #235adf;outline-offset:3px}
@@ -168,6 +168,7 @@ button:hover:not(:disabled).icon,.text-btn:hover:not(:disabled),button:hover:not
   .divider{margin-top:19px;margin-bottom:14px}
   .actions{position:sticky;bottom:0;z-index:3;padding-block:12px calc(12px + env(safe-area-inset-bottom));background:white}
   .actions .primary{min-height:46px}
+  html{scroll-padding-bottom:86px}
   :root[data-size=large] .profile-select button{flex-direction:column}
   :root[data-size=large] .topbar nav button svg{display:none}
 }

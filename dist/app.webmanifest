@@ -1,0 +1,13 @@
+{
+  "id":"./",
+  "name":"AccessAI 无障碍出行助手",
+  "short_name":"AccessAI",
+  "description":"查验港铁设施与工程信息，准备昆明乘车协助和模拟受阻绕行。",
+  "lang":"zh-CN",
+  "start_url":"./index.html",
+  "scope":"./",
+  "display":"standalone",
+  "theme_color":"#ffffff",
+  "background_color":"#f4f6fa",
+  "icons":[{"src":"assets/mark.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}

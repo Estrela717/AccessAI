@@ -18,6 +18,12 @@ import {initialAssistance,type Assistance} from './core';
 
 type Modal='help'|'display'|'saved'|'station'|'from'|'to'|'settings'|'card'|'comparison'|'steps'|'edge'|'place'|'assistant'|'camera'|'share'|'cities'|'kunming';
 const home=parse(location.hash);
+if (location.protocol!=='file:') {
+  const manifest=document.createElement('link');
+  manifest.rel='manifest';manifest.href='app.webmanifest';document.head.append(manifest);
+  if ('serviceWorker' in navigator && window.isSecureContext)
+    window.addEventListener('load',()=>{void navigator.serviceWorker.register('sw.js').catch(()=>{})},{once:true});
+}
 function App(){
   const [state,setState]=useState<State>(home||defaults);
   const [prefs,setPrefs]=useState(readSettings);
@@ -31,6 +37,7 @@ function App(){
   const [km,setKm]=useState<Assistance>(initialAssistance('wheelchair'));
   function openCity(draft:Assistance){setKm(draft);setModal('kunming')}
   const [cap,setCap]=useState(local);
+  const [offline,setOffline]=useState(!navigator.onLine);
   const [toast,setToast]=useState('');
   const [undo,setUndo]=useState<State|null>(null);
   const timer=useRef<number|undefined>(undefined);
@@ -55,11 +62,17 @@ function App(){
     if(message)notify(message);
   }
   useEffect(()=>{
-    void capabilities().then(setCap);
+    const update=()=>{
+      setOffline(!navigator.onLine);
+      if(navigator.onLine)void capabilities().then(value=>setCap(navigator.onLine?value:local));
+      else setCap(local);
+    };
+    update();
     if(location.hash&&!home)notify('链接中的行程不完整，已显示示例。');
     const sync=()=>{const incoming=parse(location.hash);if(incoming){setState(incoming);setChat([]);setUndo(null);setList(false);close()}};
     window.addEventListener('hashchange',sync);
-    return ()=>{window.removeEventListener('hashchange',sync);window.clearTimeout(timer.current)};
+    window.addEventListener('online',update);window.addEventListener('offline',update);
+    return ()=>{window.removeEventListener('hashchange',sync);window.removeEventListener('online',update);window.removeEventListener('offline',update);window.clearTimeout(timer.current)};
   },[]);
   useEffect(()=>{
     document.documentElement.dataset.size=prefs.large?'large':'normal';
@@ -152,6 +165,7 @@ function App(){
         <h3><MapPinned/>行程预检</h3><p>先选起点、终点与出行需求。轻触站名查看设施和工程公告，在出行卡核对清单或向站员求助。示意图可以拖动和缩放。</p>
         <p>覆盖港铁 9 条线的 {stations.length} 站、36 类设施。示例为中环至油塘。位置为手绘示意，不含机场快线、轻铁、站外步行或实时状态。资料快照获取于 {checked}。</p>
         <h3><Footprints/>街区演练</h3><p>模拟电梯停用、坡道封闭或施工。净宽只作演练输入，不能代替现实安全评估。所有节点、道路和距离均属虚构。</p>
+        <h3><TrainFront/>昆明与断网场景</h3><p>点击行程预检旁的城市选择，可打开昆明乘车协助。支持离线缓存的浏览器在首次联网载入后可保存主界面、站点快照与规划代码。离线时无法查阅外部链接、拨通网络电话或使用云模型。请提前核实实际服务。</p>
         <h3><Sparkles/>出行助手</h3><p>{cap.configured?'本机已配置 '+cap.model+'。使用云端 AI 时会将问题和行程条件发送给模型服务。':'当前为本地查询。要启用真实 AI，请配置项目中的 .env 并启动本机服务。'} 对话仅保存在本页内存。可清空对话、取消请求或选择本地查询。语音输入由浏览器处理，可能使用在线服务。</p>
         <h3><Camera/>图片隐私</h3><p>先遮住人脸和个人资料。本机重新编码照片，只有确认后才会送交视觉模型。服务端不写入图片文件。请以现场标识及站方指示为准。</p>
         <Sources/>
@@ -174,7 +188,7 @@ function App(){
       <div className="tools">
         <button className="icon help" title="使用说明" aria-label="使用说明" onClick={()=>setModal('help')}><CircleHelp/></button>
         <button className="display-btn" aria-label="辅助设置" onClick={()=>setModal('display')}><Accessibility/><span>辅助设置</span></button>
-        <button className="assistant-open" onClick={()=>assistant()}><Sparkles/><span>{cap.configured?'AI 助手':'出行助手'}</span></button>
+        <button className="assistant-open" onClick={()=>assistant()}><Sparkles/><span>{offline?'离线查询':cap.configured?'AI 助手':'出行助手'}</span></button>
       </div>
     </header>
     <main className="workspace">

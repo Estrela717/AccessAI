@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {AlertTriangle, ArrowLeft, Camera, Check, ChevronRight, Footprints, MapPin, Route, ShieldAlert, Undo2, X} from 'lucide-react';
+import {AlertTriangle, Camera, Check, ChevronRight, Footprints, MapPin, Route, ShieldAlert, Undo2, X} from 'lucide-react';
 import {alternatives, edge, edges, instruction, limit, nodes, planWalk, walkName, walkNotice, type WalkInput,type WalkTrip} from '../core';
 import {Actions, Endpoints} from './Rail';
 import {Speak, TextTools, type Announce} from './ui';
@@ -106,7 +106,7 @@ export function WalkSteps({walk,trip,step,setStep,onBlock,onFinish,notify}:{walk
     {e&&<><p>模拟起步位置为{walkName(e.from)}，本段净宽 {e.width} 厘米。</p>
       <button className="detail-link" onClick={()=>onBlock({...block(walk,e.id),origin:e.from})}><AlertTriangle/>此段受阻，从这里改道<ChevronRight/></button></>}
     <div className="row even">
-      <button className="soft" disabled={!step} onClick={()=>setStep(step-1)}><ArrowLeft/>上一段</button>
+      <button className="soft" disabled={!step} onClick={()=>setStep(step-1)}>上一段</button>
       <button className="primary" onClick={()=>e?setStep(step+1):onFinish()}>{e?'已走完本段':'结束演练'}</button>
     </div>
     <p className="minor">{walkNotice}</p>

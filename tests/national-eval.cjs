@@ -10,6 +10,7 @@ const {loadEnv,getConfig}=require('../lib/config.cjs');
 const {guide,validateJourney}=require('../lib/journey.cjs');
 const {validateImage,inspectImage}=require('../lib/vision.cjs');
 const {base,cases,evaluate,extraCases}=require('./guide-cases.cjs');
+const {transferCases,spokenCases}=require('./study-cases.cjs');
 const root=path.join(__dirname,'..');
 const output=path.join(root,'artifacts','national');
 const digest=data=>createHash('sha256').update(data).digest('hex');
@@ -17,11 +18,16 @@ const hash=file=>digest(fs.readFileSync(path.join(root,file)));
 const online=process.argv.includes('--live');
 const images=process.argv.includes('--images');
 const bound=process.argv.find(a=>a.startsWith('--only='))?.slice(7).split(',');
-const pool=process.argv.includes('--extra')?[...cases,...extraCases]:cases;
+const study=process.argv.includes('--study');
+const pool=study?[...transferCases,...spokenCases]:process.argv.includes('--extra')?[...cases,...extraCases]:cases;
+if(study&&images)throw Error('Use --images only with the standard regression suite.');
 const items=bound?pool.filter(c=>bound.includes(c[0])):pool;
+if(!items.length || (bound && items.length!==bound.length))throw Error('Check --only case identifiers.');
 const result={started:new Date().toISOString(),kind:online?'live':'local',node:process.version,
   evidenceHashes:Object.fromEntries(['tests/guide-cases.cjs','src/core/guide.ts','src/core/transit.ts','src/core/walk.ts','src/core/kunming.ts','data/transit.json','lib/journey.cjs','lib/vision.cjs'].map(f=>[f,hash(f)])),text:[],images:[]};
-const file=path.join(output,result.kind+'-'+Date.now()+'.json');
+result.suite=study?'transfer and informal phrasing':'regression';
+if(study)result.evidenceHashes['tests/study-cases.cjs']=hash('tests/study-cases.cjs');
+const file=path.join(output,(study?'study-':'')+result.kind+'-'+Date.now()+'.json');
 fs.mkdirSync(output,{recursive:true});
 const save=()=>fs.writeFileSync(file,JSON.stringify(result,null,2)+'\n');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -41,7 +47,7 @@ function stats(records){
   for(const entry of items){
     const [id,message,task,required,phrase,extra,forbidden=[]]=entry;
     const body=validateJourney({...base,...extra,message});
-    const record={id,message,expected:{task,required,phrase,forbidden},pass:false};
+    const record={id,message,context:extra||{},expected:{task,required,phrase,forbidden},pass:false};
     const before=performance.now();
     try{
       const answer=online?await guide(body,runtime()):core.answer(body);
@@ -49,6 +55,7 @@ function stats(records){
       const {pass,checks}=evaluate(entry,answer);
       Object.assign(record,{pass,checks,task:answer.task,title:answer.title,detail:answer.detail,
         sourceIds:answer.sources.map(s=>s.id),trace,ranked:!!answer.ranked,
+        ...(answer.suggestion?{suggestion:answer.suggestion}:{}),
         ...(online?{firstTool:trace[1]?.tool,directToolMatch:trace[1]?.tool===task}:{}),...(answer.card?{card:answer.card}:{})});
     }catch(error){record.error=error.code||'UNEXPECTED'}
     record.ms=Math.round(performance.now()-before);
@@ -77,6 +84,7 @@ function stats(records){
   }
   result.ended=new Date().toISOString();
   result.summary={text:stats(result.text),images:stats(result.images),
+    ...(study?{transfers:stats(result.text.filter(r=>r.id.startsWith('T'))),spoken:stats(result.text.filter(r=>r.id.startsWith('P')))}:{}),
     ...(online?{directToolMatches:result.text.filter(r=>r.directToolMatch).length,ranked:result.text.filter(r=>r.ranked).length,
       rerankFallbacks:result.text.filter(r=>r.trace?.some(t=>t.status==='fallback')).length}: {})};
   save();console.log(JSON.stringify(result.summary),path.basename(file));

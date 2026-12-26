@@ -6,7 +6,7 @@
 
 ![中环到油塘的行程预检，地图标出北角换乘和油塘电梯工程，左栏可切换轮椅、视力或听力辅助](docs/national/screens/home.png)
 
-> 国赛版位于 [national-2026](https://github.com/Estrela717/AccessAI/tree/national-2026) 分支。项目用公开资料做站级预检，无法确认实时设备状态、站内连续无台阶通道、实际班次或可通行性。地图为路线示意，出行请先向运营方确认。
+> 国赛版位于 [national-2026-final](https://github.com/Estrela717/AccessAI/tree/national-2026-final) 分支。项目用公开资料做站级预检，无法确认实时设备状态、站内连续无台阶通道、实际班次或可通行性。地图为路线示意，出行请先向运营方确认。
 
 ## 在三分钟内体验核心功能
 
@@ -23,7 +23,7 @@
 获取完整 Git 历史和已构建版本。若使用提供的源码压缩包，进入解压后的 `AccessAI` 目录即可。
 
 ```sh
-git clone --branch national-2026 https://github.com/Estrela717/AccessAI.git
+git clone --branch national-2026-final https://github.com/Estrela717/AccessAI.git
 cd AccessAI
 node server.cjs
 ```
@@ -71,6 +71,7 @@ node server.cjs
 
 ```sh
 node scripts/verify-national.cjs
+node scripts/check-fare-zones.cjs --list
 node tests/national-eval.cjs --extra
 node tests/national-eval.cjs --study
 ```
@@ -87,9 +88,10 @@ npm run test:retrieval
 npm run report
 ```
 
+- [报告表 3 的复核脚本](scripts/check-fare-zones.cjs)按 95 站的原始 MJ4、MJ5 字段核对 190 次本地查询。56 站仅付费区标为 Y，5 站仅闸外标为 Y，3 站两者都为 Y，31 站两者都为 N。员工专用区另列。
 - 145 项测试通过，含 18,050 组常规行程、24,150 组禁止在指定站换乘的比较、21,600 组街区条件及 2,660 组带站名的设施问句。17 组浏览器流程通过。10 个状态的 axe 自动扫描未发现可自动判定的违规，仍需实地及读屏器验证。
 - [实测时的版本](https://github.com/Estrela717/AccessAI/tree/1bb7e673e09dea602bcc18c48057925e8740de22)在 38 题中首次选对工具 31 题，校验后 38 题达标，另有 6 张合成告示。单列的换乘与口语题为 19/20，保留 T01 服务连接失败和独立重试记录。后续提交改进了出口、口语及繁体匹配，使用离线 38 + 20 题和检索对照复测。上述数据来自自编案例，无法代表真实用户的准确率。
-- `npm run report` 输出到 `output/pdf/AccessAI-national.pdf`，使用本地字体，建议安装微软雅黑。`python scripts/prepare-transit.py` 根据随附 CSV 重新生成数据，更新源文件前请先复核日期、授权和工程范围。重建网页需再次运行 `npm run build`。
+- `npm run report` 输出到 `output/pdf/AccessAI-national.pdf`，使用本地字体，建议安装微软雅黑和 Noto Serif SC。`python scripts/prepare-transit.py` 根据随附 CSV 重新生成数据，更新源文件前请先复核日期、授权和工程范围。重建网页需再次运行 `npm run build`。
 - 纯静态部署只需托管 `dist/` 内容，HTTPS 下可启用离线缓存。完整模型服务仅供本机，避免将本机开发服务直接暴露到公网。
 
 ## 团队与版本

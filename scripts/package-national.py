@@ -15,7 +15,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
-BRANCH = 'national-2026'
+BRANCH = 'national-2026-final'
 REF = f'refs/heads/{BRANCH}'
 DOC = 'docs/national/'
 REPORT = DOC + 'AccessAI-national.pdf'
@@ -103,7 +103,7 @@ def tracked() -> dict[str,bytes]:
             files[name] = b
     for name in ['dist/index.html','dist/app-v5.js','dist/app-v5.css','dist/sw.js',
                  '.env.example','README.md','package-lock.json','package.json','server.cjs',
-                 'scripts/verify-national.cjs','lib/generated/engine.cjs','data/transit.json',
+                 'scripts/verify-national.cjs','scripts/check-fare-zones.cjs','lib/generated/engine.cjs','data/transit.json',
                  REPORT,VIDEO+'AccessAI.srt',VIDEO+'verification.json']:
         require(name in files and files[name], 'Missing required file ' + name)
     return files

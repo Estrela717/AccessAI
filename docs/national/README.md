@@ -1,16 +1,17 @@
 # AccessAI 国赛材料
 
-- [技术报告](AccessAI-national.pdf)共 17 页，含架构、模型与工具、检索对照、测试、部署、项目来源及创新说明。可编辑版本为 [report.html](report.html) 和 [report.css](report.css)。
+- [技术报告](AccessAI-national.pdf)共 12 页。第 4 页比较北角与鲗鱼涌换乘，第 7 页复查油塘闸外洗手间问题，第 8 页给出目录检索对照，第 10 至 11 页记录测试和部署。可编辑版本为 [report.html](report.html) 和 [report.css](report.css)。
 - [演示说明](video/README.md)提供普通话讲解的章节、讲稿、字幕、录制方式和复验指令。1080p 视频在参赛材料中单独提供。
 - [评测记录](evidence/README.md)保留调试前后的记录、错误案例、单独重试和实验限制。
 - [项目首页](../../README.md)包含安装、使用、数据范围、团队与第三方声明。
 
 ## 从完整 Git 仓库导出
 
-使用 Python 3.10+、Node.js 20.12+ 和非浅克隆的 `national-2026` 分支。工作树应已提交，忽略目录中可以放本机配置和原始视频。工具只从当前 Git 提交导出，不会把本机配置或未跟踪文件加入源码压缩包。
+使用 Python 3.10+、Node.js 20.12+ 和非浅克隆的 `national-2026-final` 分支。工作树应已提交，忽略目录中可以放本机配置和原始视频。工具只从当前 Git 提交导出，不会把本机配置或未跟踪文件加入源码压缩包。
 
 ```sh
 node scripts/verify-national.cjs --video="已交付的 MP4 路径"
+node scripts/check-fare-zones.cjs --list
 python scripts/package-national.py --audit-only
 python scripts/package-national.py --video="已交付的 MP4 路径" --output="artifacts/entry-2026"
 ```
@@ -20,7 +21,7 @@ python scripts/package-national.py --video="已交付的 MP4 路径" --output="a
 收到离线材料时，可从“复核备份”目录还原历史。以下命令会在新的文件夹内检出参赛分支。
 
 ```sh
-git clone -b national-2026 AccessAI-national-2026.bundle AccessAI-review
+git clone -b national-2026-final AccessAI-national-2026.bundle AccessAI-review
 cd AccessAI-review
 git log --oneline
 node scripts/verify-national.cjs

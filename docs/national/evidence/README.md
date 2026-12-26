@@ -36,6 +36,12 @@ node tests/national-eval.cjs --extra --live --images
 node tests/national-eval.cjs --study --live
 ```
 
+## 报告表 3 的闸区复核
+
+在项目根目录运行 `node scripts/check-fare-zones.cjs --list`。脚本直接读取车站设施 CSV 的 MJ4 和 MJ5，以 95 个车站依次作为终点，分别询问“终点的闸外有无障碍洗手间吗？”和“终点的闸内有无障碍洗手间吗？”。用原表的 Y、N 检查答案的设施编号或查询无结果提示，排除独立展示的工程警示。输出的分组依次为仅闸外 5 站、仅付费区 56 站、两项均为 Y 的 3 站和两项均为 N 的 31 站。
+
+这 190 次本地查询与原表吻合。员工专用区 MJ6 不计入这两类。检查使用固定问法，针对程序取出的编号和区域，不涉及模型调用，不纳入 145 项自动测试或口语题的统计。
+
 ## 设施检索对照
 
 [14 对问句](../../../tests/retrieval-pairs.cjs)在 [09f9644](https://github.com/Estrela717/AccessAI/commit/09f96444f8901fb3ff03f29392596ca450dc8509) 中固定。[对照程序](../../../tests/retrieval-comparison.cjs)从同一个 `guide.ts` 编译两份临时模块，关闭组只去除目录返回的主题和 BM25 分值，其余规则相同。启用组输出逐项核对已提交的计算内核。运行 `npm ci` 后执行 `npm run test:retrieval`，不需要大模型或网络请求。

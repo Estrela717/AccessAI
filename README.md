@@ -6,7 +6,7 @@
 
 ![中环到油塘的行程预检，地图标出北角换乘和油塘电梯工程，左栏可切换轮椅、视力或听力辅助](docs/national/screens/home.png)
 
-> 国赛版位于 [national-2026-final](https://github.com/Estrela717/AccessAI/tree/national-2026-final) 分支。项目用公开资料做站级预检，无法确认实时设备状态、站内连续无台阶通道、实际班次或可通行性。地图为路线示意，出行请先向运营方确认。
+> 国赛版位于 [national-2026-submission](https://github.com/Estrela717/AccessAI/tree/national-2026-submission) 分支。项目用公开资料做站级预检，无法确认实时设备状态、站内连续无台阶通道、实际班次或可通行性。地图为路线示意，出行请先向运营方确认。
 
 ## 在三分钟内体验核心功能
 
@@ -23,7 +23,7 @@
 获取完整 Git 历史和已构建版本。若使用提供的源码压缩包，进入解压后的 `AccessAI` 目录即可。
 
 ```sh
-git clone --branch national-2026-final https://github.com/Estrela717/AccessAI.git
+git clone --branch national-2026-submission https://github.com/Estrela717/AccessAI.git
 cd AccessAI
 node server.cjs
 ```

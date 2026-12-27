@@ -19,7 +19,7 @@ main{margin-top:25px;display:flow-root}
 main>:first-child{margin-top:0}
 main>:last-child{margin-bottom:0}
 h1,h2,h3,h4{font-family:var(--sans);font-weight:700;color:var(--dark);line-height:1.45;break-after:avoid}
-h1{font-size:34.8px;letter-spacing:.5px;margin:0}
+h1{font-size:27.7px;letter-spacing:.25px;margin:0;text-align:center;text-wrap:balance}
 h2{font-size:25.6px;margin:21px 0 16px;letter-spacing:.4px}
 h3{font-size:19.3px;margin:21px 0 9px;letter-spacing:.2px}
 h4{font-size:16.4px;margin:18px 0 8px}
@@ -62,9 +62,9 @@ blockquote small{font:600 13.5px/1.6 var(--sans);color:var(--accent);margin-righ
 .split h3:first-child{margin-bottom:9px}
 .split p:last-child{margin-bottom:0}
 .portrait{width:100%;object-fit:cover;object-position:50% 50%}
-.title main{margin-top:30px}
-.title .deck{font:600 22px/1.65 var(--sans);color:var(--accent);margin-top:8px;letter-spacing:.5px}
-.title .meta{font:15.7px/1.8 var(--sans);color:var(--muted);letter-spacing:.4px;margin:17px 0 20px}
+.title main{margin-top:42px}
+.title .deck{font:600 17.3px/1.7 var(--sans);color:var(--accent);margin-top:15px;letter-spacing:.3px;text-align:center}
+.title .meta{font:15.7px/1.8 var(--sans);color:var(--muted);letter-spacing:.4px;margin:11px 0 26px;text-align:center}
 .title .abstract{border-top:1.5px solid var(--accent);padding-top:19px;margin:0 0 12px;line-height:1.78}
 .title .abstract p:last-child{margin-bottom:0}
 .title h2{font-size:18px;margin:0 0 7px}

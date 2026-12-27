@@ -6,7 +6,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { loadEnv } = require('../../../lib/config.cjs');
 const root = path.resolve(__dirname, '../../..');
-const output = path.join(root, 'artifacts/national-video/voice');
+const output = path.join(root, process.env.ACCESSAI_VIDEO_DIR || 'artifacts/national-video', 'voice');
 const config = JSON.parse(fs.readFileSync(path.join(__dirname, 'voice-config.json'), 'utf8'));
 const plan = JSON.parse(fs.readFileSync(path.join(__dirname, 'plan.json'), 'utf8'));
 const args = process.argv.slice(2);
@@ -36,6 +36,8 @@ async function generate(item) {
       return metadata;
     }
   }
+  // Throttle only new requests. A resumed run skips all validated recordings.
+  if (selected.length > 1) await new Promise(resolve => setTimeout(resolve,500));
   const payload = {model:config.model,input:{text:item.text,voice:config.voice,format:'wav',sample_rate:config.sampleRate,
     rate:config.rate,language_hints:[config.language],instruction:config.instruction,seed:17,
     hot_fix:{pronunciation:[{'曲珈莹':'qu1 jia1 ying2'}]}}};
@@ -50,9 +52,19 @@ async function generate(item) {
   const audioUrl = new URL(result.output.audio.url);
   if (!audioUrl.hostname.endsWith('.aliyuncs.com')) throw new Error('Unexpected audio storage host.');
   audioUrl.protocol = 'https:';
-  const audioResponse = await fetch(audioUrl,{redirect:'error',signal:AbortSignal.timeout(60000)});
-  if (!audioResponse.ok) throw new Error(`Audio download HTTP ${audioResponse.status}`);
-  const bytes = Buffer.from(await audioResponse.arrayBuffer());
+  // Retry the signed download, never the billable synthesis request.
+  let bytes;
+  for (let attempt = 0; attempt < 3; ++attempt) {
+    try {
+      const audioResponse = await fetch(audioUrl,{redirect:'error',signal:AbortSignal.timeout(60000)});
+      if (!audioResponse.ok) throw new Error('Unexpected download response.');
+      bytes = Buffer.from(await audioResponse.arrayBuffer());
+      break;
+    } catch {
+      if (attempt === 2) throw new Error('The generated audio could not be downloaded.');
+      await new Promise(resolve => setTimeout(resolve,1000 * (attempt+1)));
+    }
+  }
   if (bytes.toString('ascii',0,4)!=='RIFF' || bytes.toString('ascii',8,12)!=='WAVE') throw new Error('Expected a WAV audio file.');
   fs.writeFileSync(audioFile,bytes);
   const metadata = {id:item.id,signature,text:item.text,model:config.model,voice:config.voice,sampleRate:config.sampleRate,
@@ -65,8 +77,8 @@ async function generate(item) {
 (async()=>{
   const records=[];
   for (const item of selected) {
-    records.push(await generate(item));
-    if (selected.length>1) await new Promise(resolve=>setTimeout(resolve,500));
+    try { records.push(await generate(item)); }
+    catch (error) { console.error('Stopped at',item.id); throw error; }
   }
   fs.writeFileSync(path.join(output,args.includes('--preview')?'preview-generation.json':'generation.json'),JSON.stringify({config,records},null,2));
 })().catch(error=>{console.error(error.name==='TypeError'?'Speech service connection failed.':error.message);process.exitCode=1;});

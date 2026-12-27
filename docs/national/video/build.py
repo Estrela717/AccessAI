@@ -3,6 +3,7 @@
 Python >= 3.10, Pillow, imageio-ffmpeg or FFMPEG_EXE. The default font is
 Microsoft YaHei installed on Windows. Fonts are never included in the package.
 """
+from array import array
 from pathlib import Path
 from PIL import Image
 import hashlib
@@ -17,7 +18,7 @@ import wave
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-MEDIA = ROOT / 'artifacts/national-video'
+MEDIA = ROOT / os.environ.get('ACCESSAI_VIDEO_DIR', 'artifacts/national-video')
 SPEECH = MEDIA / 'voice'
 OUTPUT = MEDIA / 'AccessAI-national-1080p.mp4'
 FONT = os.environ.get('ACCESSAI_FONT_NAME', 'Microsoft YaHei')
@@ -98,20 +99,76 @@ def stamp(t, kind='ass'):
 
 
 def printable(text):
-    for spoken, written in [('B 二', 'B2'), ('A 一', 'A1'), ('E 四', 'E4'), ('Access AI', 'AccessAI'),
-                            ('一百一十厘米', '110 厘米'), ('一百厘米', '100 厘米'), ('五百六十米', '560 米'),
-                            ('八百九十米', '890 米'), ('三百三十米', '330 米'), ('九十五个车站', '95 个车站'),
-                            ('二十六道', '26 道'), ('十七次', '17 次'), ('二十二次', '22 次'), ('十二个问法', '12 个问法')]:
+    replacements = [
+        ('B 二', 'B2'), ('A 一', 'A1'), ('E 四', 'E4'), ('Access AI', 'AccessAI'),
+        ('一百一十厘米', '110 厘米'), ('一百厘米', '100 厘米'), ('九十厘米', '90 厘米'),
+        ('十厘米', '10 厘米'), ('五百六十米', '560 米'), ('八百九十米', '890 米'),
+        ('三百三十米', '330 米'), ('九十五个车站', '95 个车站'), ('九条线路', '9 条线路'),
+        ('二十六道', '26 道'), ('十七次', '17 次'), ('二十二次', '22 次'),
+        ('十二个问法', '12 个问法'), ('四个票务区域问题', '4 个票务区域问题'),
+        ('点开依据，','点开“依据”，'), ('点开文字步骤','点开“文字步骤”'),
+        ('点一下应用', '点一下“应用”'), ('点一下给站员看', '点一下“给站员看”'),
+        ('切到听力辅助', '切到“听力辅助”'), ('选视力辅助', '选“视力辅助”'),
+        ('助手会标明使用本地查询', '助手会标明使用“本地查询”'),
+        ('我再问一句，终点有没有不必买票就能到的洗手间？', '我再问一句，“终点有没有不必买票就能到的洗手间？”'),
+        ('不必买票，指的就是在闸外', '“不必买票”，指的就是在闸外')
+    ]
+    for spoken, written in replacements:
         text = text.replace(spoken, written)
-    return text
+    text = re.sub(r'([A-Z]\d)(?=[\u4e00-\u9fff])', r'\1 ', text)
+    return re.sub(r'(?<=[\u4e00-\u9fff])(?=\d)', ' ', text)
 
 
-def wrap(line):
-    if len(line) <= 33:
-        return [line]
-    indices = [i for i in range(len(line) - 32, 33) if 0 < i < len(line) and line[i - 1] in '。，、？']
-    pivot = min(indices, key=lambda i: abs(i - len(line) / 2)) if indices else len(line) // 2
-    return [line[:pivot], line[pivot:]]
+# Split at the indicated punctuation marks (1-based), keeping station names,
+# facilities, numbers and units together. Zero keeps a short utterance whole.
+BREAKS = {
+    'opening': [1, 1, 2, 0], 'preflight': [2, 1, 2, (2, 4)],
+    'evidence': [1, 0, 2, 2], 'agent': [2, 0, 2, (2, 3)],
+    'follow': [0, 2, 2, 2], 'transfer': [1, 1, 3, 2],
+    'assist': [2, 2, 2, 2], 'kunming': [2, 2, 2, 2],
+    'walk': [(1, 3), 1, 2, 2], 'vision': [2, 1, 3, 1],
+    'detour': [2, 1, 2, 2], 'access': [1, 2, 0, 3],
+    'engineering': [1, 1, 2, (2, 4, 5)], 'ending': [2, 0, 0]
+}
+
+
+def quiet_spans(pcm_data):
+    # 10 ms of mono speech per block. Work on the actual take to locate pauses.
+    signal = array('h', pcm_data)
+    step = RATE // 100
+    start = None
+    for i in range(0, len(signal), step):
+        block = signal[i:i + step]
+        silent = max(block) < 340 and min(block) > -340
+        if silent and start is None:
+            start = i
+        if not silent and start is not None:
+            if start > 0 and i - start >= .09 * RATE:
+                yield (start + i) / (2 * RATE), (i - start) / RATE
+            start = None
+
+
+def phrase_cues(clip_id, text, pcm_data, offset, a, b):
+    name, number = clip_id.rsplit('-', 1)
+    cut = BREAKS[name][int(number) - 1]
+    marks = [m.end() for m in re.finditer('[，。？！、]', text)]
+    indices = ([cut] if isinstance(cut, int) and cut else cut) or []
+    edges = [0, *(marks[i-1] for i in indices), len(text)]
+    duration = len(pcm_data) / (RATE * 2)
+    pauses = list(quiet_spans(pcm_data)) if indices else []
+    times = [a]
+    for edge in edges[1:-1]:
+        estimate = duration * edge / len(text)
+        candidates = [(t, span) for t, span in pauses
+                      if abs(t-estimate) < .79 and times[-1] + 1.23 < t + offset < b - 1.28]
+        if candidates:
+            estimate = min(candidates, key=lambda pair: abs(pair[0]-estimate) - min(pair[1], .40))[0]
+        times.append(round(offset + estimate, 2))
+    times.append(b)
+    for i, (start, end) in enumerate(zip(times, times[1:])):
+        phrase = printable(text[edges[i]:edges[i+1]])
+        assert end - start >= 1.1 and 0 < len(phrase) <= 26, (clip_id, start, end, phrase)
+        yield {'from': round(start, 2), 'to': round(end, 2), 'text': phrase}
 
 
 def ass_header():
@@ -125,9 +182,9 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Speech,{FONT},42,&H00FFFFFF,&H00FFFFFF,&H00172A45,&H00172A45,0,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1
-Style: Index,{FONT},24,&H00D9DAC0,&H00FFFFFF,&H00172A45,&H00172A45,-1,0,0,0,100,100,1,0,1,0,0,4,0,0,0,1
-Style: Name,{FONT},29,&H00FFFFFF,&H00FFFFFF,&H00172A45,&H00172A45,-1,0,0,0,100,100,0,0,1,0,0,4,0,0,0,1
+Style: Speech,{FONT},50,&H00FFFFFF,&H00FFFFFF,&H00172A45,&H00172A45,0,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1
+Style: Index,{FONT},26,&H00D9DAC0,&H00FFFFFF,&H00172A45,&H00172A45,-1,0,0,0,100,100,1,0,1,0,0,4,0,0,0,1
+Style: Name,{FONT},31,&H00FFFFFF,&H00FFFFFF,&H00172A45,&H00172A45,-1,0,0,0,100,100,0,0,1,0,0,4,0,0,0,1
 Style: Note,{FONT},38,&H00FFFFFF,&H00FFFFFF,&H00172A45,&H00172A45,-1,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
 
 [Events]
@@ -143,23 +200,23 @@ def annotations(points):
     # Short enlarged captions sit in the dimmed space beside open dialogs.
     # They never replace the original result or appear over an action.
     notes = [
-        ('evidence-2','evidence-2','01   设施清单','YAT-AJ3','B2 有电梯记录'),
-        ('evidence-3','evidence-3','02   工程公告','YAT-WORK','B2 电梯有停用公告'),
-        ('evidence-4','evidence-4','03   询问站员','A1 可否替代？','由非港铁单位管理'),
+        ('evidence-2','evidence-2','01   设施清单','B2 出口','设施表列有闸外电梯'),
+        ('evidence-3','evidence-3','02   工程公告','B2 电梯翻新','公告注明暂停使用'),
+        ('evidence-4','evidence-4','03   询问站员','A1 能走吗？','电梯由其他单位管理'),
         ('agent-2','agent-2','实际调用','qwen-plus','行程与设施核对'),
-        ('agent-3','agent-3','工具选择','check_journey','按站序计算换乘'),
-        ('agent-4','agent-4','检索结果','YAT-WORK','可查来源和核对日期'),
+        ('agent-3','agent-3','工具选择','行程查询','先算路线，再查设施'),
+        ('agent-4','agent-4','检索结果','工程公告','可查看原文和日期'),
         ('follow-2','follow-3','连续追问','终点仍是油塘','只查闸外洗手间'),
-        ('follow-4','follow-4','核对处理步骤','search_facilities','筛选区域后再排序'),
-        ('transfer-2','transfer-2','比较换乘方案','compare_transfer','保留原起点和终点'),
-        ('kunming-4','kunming-4','主动联系站方','0871-96596','卡片保留在本机'),
-        ('vision-2','vision-2','实际调用 · 自制样图','qwen3.6-flash','告示文字与设施类别'),
+        ('follow-4','follow-4','核对处理步骤','设施查询','先筛选区域，再排序'),
+        ('transfer-2','transfer-2','比较换乘方案','避开北角换乘','改在鲗鱼涌换乘'),
+        ('kunming-4','kunming-4','昆明地铁服务热线','0871-96596','卡片保留在本机'),
+        ('vision-2','vision-2','告示识别 · 演练样图','qwen3.6-flash','告示文字与设施类别'),
         ('vision-3','vision-3','等待使用者确认','E4 疑似停用','路线仍为 560 米'),
         ('access-3','access-3','断网刷新后','本地查询','无需访问模型接口'),
     ]
     lookup = {p['id']: p for p in points}
     for start_id, end_id, label, title, text in notes:
-        start = lookup[start_id]['from'] + (2.3 if start_id == 'access-3' else .44)
+        start = lookup[start_id]['from'] + (.96 if start_id == 'access-3' else .44)
         end = lookup[end_id]['to'] - .16
         yield event(start, end, 'Note', 48, 349, r'{\fad(240,150)\p1\c&H432610&\alpha&H0A&}m 0 0 l 445 0 445 214 0 214')
         yield event(start, end, 'Note', 48, 349, r'{\fad(240,150)\p1\c&HD9E36C&}m 0 0 l 6 0 6 214 0 214')
@@ -191,6 +248,10 @@ def timeline(record, source):
     assert record['ok'] and len(record['requests']) == 4
     assert [c['id'] for c in clips] == [v['id'] for v in voices['records']]
     assert voices['config'] == read(HERE / 'voice-config.json')
+    # Always redraw the editorial plates. Original live frames and waits stay intact.
+    subprocess.run(['node', str(HERE / 'titles.cjs')], cwd=ROOT, check=True)
+    plates = read(MEDIA / 'titles/frames.json')
+    assert set(plates) == {c['id'] for c in clips if c['id'].split('-')[0] in ('opening','engineering','ending')}
     files = normalize_sizes(source, clips)
     concat = ['ffconcat version 1.0']
     captions = [ass_header()]
@@ -206,8 +267,16 @@ def timeline(record, source):
             assert clip['id'] == section['id'] + '-' + str(i)
             pcm_data = pcm(voices['records'][cid], text)
             sound_sec = len(pcm_data) / (RATE * 2)
-            lead = .42 if i == 1 else .23
-            tail = (.83 if i == len(section['sentences']) else .40)
+            lead = .36 if i == 1 else .18
+            tail = .62 if i == len(section['sentences']) else .30
+            if clip['id'] == 'opening-1':
+                lead = .54
+            if clip['id'] == 'agent-2':
+                lead = .85  # allow time for the question to appear in the composer
+            if clip['id'] == 'vision-4':
+                tail = .04
+            if clip['id'] == 'detour-1':
+                lead = .14
             if cid == len(clips) - 1:
                 tail = 2
             ticks = math.ceil(max(clip['elapsed'] + .5, lead + sound_sec + tail) * TICKS)
@@ -216,17 +285,22 @@ def timeline(record, source):
             samples.extend(pcm_data)
             samples.extend(bytes((clock + ticks) * (RATE // TICKS) * 2 - len(samples)))
             caption = printable(text)
-            lines = wrap(caption)
-            assert max(map(len, lines)) <= 33, lines
             a = beg + lead - .12
             b = min(end - .10, beg + lead + sound_sec + .38)
-            captions.append(event(a, b, 'Speech', 1158, 1024, r'\N'.join(lines)))
-            srt.append(f'{cid+1}\n{stamp(a,"srt")} --> {stamp(b,"srt")}\n' + '\n'.join(lines) + '\n\n')
+            cues = list(phrase_cues(clip['id'], text, pcm_data, beg + lead, a, b))
+            assert ''.join(cue['text'] for cue in cues) == caption
+            for cue in cues:
+                start, stop, line = cue['from'], cue['to'], cue['text']
+                captions.append(event(start, stop, 'Speech', 1138, 1024, line))
+                srt.append(f'{len(srt)+1}\n{stamp(start,"srt")} --> {stamp(stop,"srt")}\n{line}\n\n')
             # Quantize **absolute** local event times, eliminating accumulated
             # rounding drift. Only pad after an action. Never shorten API waits.
-            still = clip['frames'][-1]['file']
-            slots = {0: still}
-            if section['id'] not in ('opening', 'engineering', 'ending'):
+            if clip['id'] in plates:
+                still = 'titles/' + plates[clip['id']] + '.jpg'
+                files[still] = still
+                slots = {0: still}
+            else:
+                slots = {}
                 real = [f for f in clip['frames'] if f['file'] in files]
                 slots[0] = real[0]['file']
                 for f in real:
@@ -236,13 +310,14 @@ def timeline(record, source):
                 file = files[slots[start]]
                 concat.extend([f"file '{file}'", f'duration {(order[j+1]-start)/TICKS:.4f}'])
             points.append({'id': clip['id'], 'chapter': section['title'], 'from': beg, 'to': end,
-                           'speech': round(sound_sec, 3), 'interaction': clip['elapsed'], 'caption': caption,
+                           'speech': round(sound_sec, 3), 'interaction': clip['elapsed'], 'caption': caption, 'cues': cues,
                            'sample': round(min(b - .18, end - .34), 3)})
             clock += ticks
             cid += 1
         captions.append(event(ch_start, clock / TICKS, 'Index', 42, 1003, f'{chapter:02}  /  {len(sections)}'))
         captions.append(event(ch_start, clock / TICKS, 'Name', 42, 1042, section['title']))
     duration = clock / TICKS
+    print('Timeline', duration, 'seconds,', len(srt), 'subtitle cues', flush=True)
     assert 300 <= duration <= 480 and len(points) == len(clips)
     captions.extend(annotations(points))
     concat.append(f"file '{file}'")
@@ -250,6 +325,12 @@ def timeline(record, source):
     (MEDIA / 'captions.ass').write_text(''.join(captions), encoding='utf-8-sig')
     (MEDIA / 'captions.srt').write_text(''.join(srt), encoding='utf-8-sig')
     write(MEDIA / 'timeline.json', points)
+    chapters = [';FFMETADATA1']
+    starts = [p for p in points if p['id'].endswith('-1')]
+    for p, nxt in zip(starts, starts[1:] + [{'from': duration}]):
+        chapters.extend(['[CHAPTER]', 'TIMEBASE=1/1000', 'START=' + str(round(1000*p['from'])),
+                         'END=' + str(round(1000*nxt['from'])), 'title=' + p['chapter']])
+    (MEDIA / 'chapters.ffmeta').write_text('\n'.join(chapters) + '\n', encoding='utf-8')
     with wave.open(str(MEDIA / 'voice.wav'), 'wb') as f:
         f.setparams((1, 2, RATE, 0, 'NONE', 'not compressed'))
         f.writeframes(samples)
@@ -270,10 +351,10 @@ def render(duration):
           'fps=30,pad=1920:1080:0:0:color=0x102440,ass=filename=captions.ass:fontsdir=fonts')
     print('Rendering', duration, 'seconds', flush=True)
     log = ff('-f', 'concat', '-safe', '0', '-i', 'timeline.ffconcat', '-i', 'voice.wav',
-             '-t', str(duration), '-map', '0:v:0', '-map', '1:a:0', '-vf', vf,
+             '-f', 'ffmetadata', '-i', 'chapters.ffmeta', '-map_chapters', '2', '-t', str(duration), '-map', '0:v:0', '-map', '1:a:0', '-vf', vf,
              '-af', gain, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17', '-threads', '8',
              '-g', '120', '-colorspace', 'bt709', '-color_range', 'tv', '-c:a', 'aac', '-b:a', '160k', '-ar', str(RATE), '-ac', '1',
-             '-map_metadata', '-1', '-metadata', 'title=AccessAI · 无障碍出行助手',
+             '-map_metadata', '2', '-metadata', 'title=AccessAI · 无障碍出行助手',
              '-movflags', '+faststart', OUTPUT.name, info=True)
     (MEDIA / 'encoding.log').write_text(log, encoding='utf-8')
     assert 'Glyph 0x' not in log, 'Inspect missing subtitle glyphs in encoding.log'
@@ -286,16 +367,28 @@ def verify(duration, record, points):
     assert abs(actual-duration) < .10 and 300 <= actual <= 480
     assert re.search(r'Video: h264.*yuv420p.*1920x1080.*30 fps', stream)
     assert re.search(r'Audio: aac.*48000 Hz', stream)
+    # FFmpeg repeats chapter entries for the temporary loudness output.
+    header = stream.partition('Stream mapping:')[0]
+    chapters = re.findall(r'Chapter #0:\d+: start ([\d.]+), end ([\d.]+)', header)
+    expected = [p for p in points if p['id'].endswith('-1')]
+    starts = [p['from'] for p in expected]
+    assert 'Referenced QT chapter track not found' not in stream
+    names = re.findall(r'(?m)^\s+title\s+: (.+)$', header)
+    assert [n.strip() for n in names[-len(expected):]] == [p['chapter'] for p in expected], names
+    assert len(chapters) == len(starts)
+    for (a, b), start, stop in zip(chapters, starts, starts[1:] + [duration]):
+        assert abs(float(a)-start) < .002 and abs(float(b)-stop) < .002
     assert -19.5 < float(meter['input_i']) < -15 and float(meter['input_tp']) < -.2, meter
     # Decode every video and audio packet to catch truncation or invalid frames.
     log = ff('-xerror', '-i', OUTPUT.name, '-f', 'null', '-', info=True)
     count = int(re.findall(r'frame=\s*(\d+)', log)[-1])
+    assert 'Referenced QT chapter track not found' not in log
     assert abs(count - 30 * actual) <= 2
     report = {'file': OUTPUT.name, 'sha256': digest(OUTPUT), 'bytes': OUTPUT.stat().st_size,
               'durationSec': actual, 'decodedFrames': count, 'video': '1920x1080, H.264, yuv420p, 30 fps',
               'audio': 'Mandarin, synthetic narration, AAC 48 kHz', 'integratedLUFS': float(meter['input_i']),
               'truePeakDBTP': float(meter['input_tp']), 'voice': read(HERE / 'voice-config.json')['voice'],
-              'captions': len(points), 'chapters': [{'title': p['chapter'], 'startSec': p['from']}
+              'captions': sum(len(p['cues']) for p in points), 'chapters': [{'title': p['chapter'], 'startSec': p['from']}
                                                     for p in points if p['id'].endswith('-1')],
               'recordedAt': record['recordedAt'], 'browser': record['browser'], 'method': record['source'],
               'requests': record['requests'], 'provider': record['provider']}
@@ -311,5 +404,7 @@ if __name__ == '__main__':
         duration = points[-1]['to']
     else:
         duration, points = timeline(record, source)
+        if '--timeline-only' in sys.argv:
+            sys.exit(0)
         render(duration)
     verify(duration, record, points)

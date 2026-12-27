@@ -8,7 +8,7 @@ const {start,wait}=require('../../../tests/browser-tools.cjs');
 const {html}=require('./titles.cjs');
 const {sections}=require('./plan.json');
 const root=path.resolve(__dirname,'../../..');
-const out=path.join(root,'artifacts/national-video');
+const out=path.join(root,process.env.ACCESSAI_VIDEO_DIR || 'artifacts/national-video');
 const live=process.argv.includes('--live');
 const capture=path.join(out,'capture-'+Date.now());
 const shots=path.join(root,'docs/national/screens');
@@ -196,7 +196,7 @@ async function fetchImpl(url,opts){
     await clip('access',4,async()=>{await esc();await click('.display-btn');await click('dialog label','放大');await click('dialog label','高对比');await click('dialog label','减少动态');await esc();await photo('display')});
     await page.setOfflineMode(false);
     await title(4);
-    for(let i=1;i<=4;i++)await clip('engineering',i,i===3?()=>title(6):still);
+    for(let i=1;i<=4;i++)await clip('engineering',i,i>2?()=>title(i+3):still);
     await title(8);
     for(let i=1;i<=3;i++)await clip('ending',i,still);
     assert.deepEqual(log.clips.map(c=>c.id),sections.flatMap(s=>s.sentences.map((_,i)=>s.id+'-'+(i+1))));

@@ -148,13 +148,20 @@ function browserEvidence() {
 function videoEvidence() {
   const v = read('docs/national/video/verification.json');
   assert.ok(v.durationSec>=300 && v.durationSec<=480 && v.video.includes('1920x1080'));
+  const plan = read('docs/national/video/plan.json');
+  assert.deepEqual(v.chapters.map(c=>c.title),plan.sections.map(s=>s.title));
+  assert.equal(v.chapters[0].startSec,0);
+  assert.ok(v.chapters.every((c,i)=>c.startSec<v.durationSec && (i===0 || c.startSec>v.chapters[i-1].startSec)));
+  assert.ok(Math.abs(v.decodedFrames-30*v.durationSec)<=2);
+  assert.equal(v.voice,read('docs/national/video/voice-config.json').voice);
   const srt = fs.readFileSync('docs/national/video/AccessAI.srt','utf8').replace(/\r\n/g,'\n').trim();
   const times = s => s.split(/[:,]/).map(Number).reduce((v,b,i)=>v+b*[3600,60,1,.001][i],0);
   let end = 0;
   const items = srt.split(/\n\n+/);
   assert.equal(items.length,v.captions);
   for (const [index,item] of items.entries()) {
-    const [n,stamp,line] = item.split('\n');
+    const [n,stamp,line,...more] = item.split('\n');
+    assert.ok(!more.length && line?.length<=26,'Check subtitle width or line break at '+n);
     const [start,stop] = stamp.split(' --> ').map(times);
     assert.ok(Number(n)===index+1 && start>=end && stop>start && line && stop<=v.durationSec+.1,'Caption '+n);
     end = stop;

@@ -15,7 +15,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
-BRANCH = 'national-2026-submission'
+BRANCH = 'national-2026-video'
 REF = f'refs/heads/{BRANCH}'
 DOC = 'docs/national/'
 REPORT = DOC + 'AccessAI-national.pdf'

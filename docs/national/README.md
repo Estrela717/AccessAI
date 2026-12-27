@@ -5,9 +5,11 @@
 - [评测记录](evidence/README.md)保留调试前后的记录、错误案例、单独重试和实验限制。
 - [项目首页](../../README.md)包含安装、使用、数据范围、团队与第三方声明。
 
+技术报告引用的是生成报告时的项目版本。当前分支保留了该版本的应用和报告，更新了演示视频的讲解、字幕、章节及相关校验材料。
+
 ## 从完整 Git 仓库导出
 
-使用 Python 3.10+、Node.js 20.12+ 和非浅克隆的 `national-2026-submission` 分支。工作树应已提交，忽略目录中可以放本机配置和原始视频。工具只从当前 Git 提交导出，不会把本机配置或未跟踪文件加入源码压缩包。
+使用 Python 3.10+、Node.js 20.12+ 和非浅克隆的 `national-2026-video` 分支。工作树应已提交，忽略目录中可以放本机配置和原始视频。工具只从当前 Git 提交导出，不会把本机配置或未跟踪文件加入源码压缩包。
 
 ```sh
 node scripts/verify-national.cjs --video="已交付的 MP4 路径"
@@ -21,7 +23,7 @@ python scripts/package-national.py --video="已交付的 MP4 路径" --output="a
 收到离线材料时，可从“复核备份”目录还原历史。以下命令会在新的文件夹内检出参赛分支。
 
 ```sh
-git clone -b national-2026-submission AccessAI-national-2026.bundle AccessAI-review
+git clone -b national-2026-video AccessAI-national-2026.bundle AccessAI-review
 cd AccessAI-review
 git log --oneline
 node scripts/verify-national.cjs
